@@ -234,3 +234,4 @@ layout();
 slides[0].classList.add("on"); if (!reduce.matches) slides[0].classList.add("arrive");
 applyChrome(0);
 document.fonts && document.fonts.load('400 100px "Instrument Serif"').then(layout).catch(()=>{});
+document.fonts && document.fonts.ready.then(layout);
