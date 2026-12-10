@@ -8,9 +8,13 @@ Mini empresa de smooths y helados de fruta. Por ahora el foco es el **menú digi
 Helados/
 ├── README.md                  ← este archivo
 ├── menu/                      ← la página del menú (lo que abre el QR)
-│   └── index.html
+│   ├── index.html
+│   ├── css/menu.css
+│   └── js/                    ← app.js, config.js, cup.js, pricing.js, wipe.js
 ├── assets/
 │   └── fotos/                 ← fotos reales del producto (vasos, sabores)
+├── tests/                     ← pruebas automáticas
+├── package.json
 └── docs/
     ├── especificacion-menu.md ← qué debe hacer el menú (sabores, precios, reglas)
     └── superpowers/plans/     ← planes de trabajo paso a paso
@@ -24,4 +28,12 @@ Helados/
 
 ## Ver el menú en tu computadora
 
-Abre `menu/index.html` con doble clic (se abre en el navegador).
+No basta con hacer doble clic en `menu/index.html`: el navegador bloquea los archivos del menú y se ve una pantalla rosa vacía. Hay que abrirlo con un mini servidor:
+
+1. Abre una terminal dentro de la carpeta `Helados`.
+2. Escribe `python -m http.server 8080 -d menu` y presiona Enter.
+3. Abre http://localhost:8080 en el navegador.
+
+Alternativa: `npx serve menu`.
+
+Pruebas: `npm test`

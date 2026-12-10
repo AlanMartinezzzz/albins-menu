@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cupSVG } from "../menu/js/cup.js";
+import { cupSVG, esc } from "../menu/js/cup.js";
 import { FLAVORS } from "../menu/js/config.js";
 
 const svg = cupSVG(FLAVORS[0], "t1", "Mi Smooth");
@@ -17,3 +17,5 @@ test("escapa el nombre del sabor", () => {
   assert.match(out, /aria-label="Vaso de smooth de a&quot;&lt;i&gt;&amp;"/);
 });
 test("etiqueta accesible", () => assert.match(svg, /aria-label="Vaso de smooth de Fresa"/));
+
+test("esc escapa & < > \" '", () => { assert.equal(esc(`&<>"'`), "&amp;&lt;&gt;&quot;&#39;"); });

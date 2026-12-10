@@ -1,5 +1,5 @@
 import { CONFIG, FLAVORS } from "./config.js";
-import { cupSVG } from "./cup.js";
+import { cupSVG, esc } from "./cup.js";
 import { covered, incomingDecay, titleSize } from "./wipe.js";
 import { toggleTopping, priceOf, money, comboText } from "./pricing.js";
 
@@ -31,7 +31,7 @@ function slideHTML(f, i, L){
       <span style="--r:${rot+6*i}deg;--dur:${5+(p%3)}s;--dl:-${p*.7}s">${em}</span></div>`;
   }).join("");
   return `<div class="plane">
-    <h2 class="title" data-l="title">${f.name}</h2>
+    <h2 class="title" data-l="title">${esc(f.name)}</h2>
     <div class="shadow" data-l="shadow" style="left:${L.shadow.x}px;top:${L.shadow.y}px;width:${L.shadow.w}px;height:${L.shadow.h}px"></div>
     <div class="cup" data-l="cup" style="left:${L.cup.x}px;top:${L.cup.y}px;width:${L.cup.w}px;height:${h}px">${cupSVG(f, f.key, CONFIG.brand)}</div>
     ${pieces}
@@ -64,7 +64,8 @@ function layout(){
     const rh = Math.max(1, bot - top);
     sc = Math.min(W/L.pw, rh/L.ph); cy = top + rh/2;
   } else { sc = Math.min(W/L.pw, H/L.ph); cy = H/2; }
-  document.documentElement.style.cssText += `;--pw:${L.pw}px;--ph:${L.ph}px;--sc:${sc};--cy:${cy}px`;
+  const rs = document.documentElement.style;
+  rs.setProperty("--pw", `${L.pw}px`); rs.setProperty("--ph", `${L.ph}px`); rs.setProperty("--sc", `${sc}`); rs.setProperty("--cy", `${cy}px`);
   fitTitles(L, W);
   moveUnderline();
 }
@@ -209,7 +210,7 @@ $("#notes").onclick = () => {
 $("#house").onclick = () => {
   $("#hTitle").textContent = CONFIG.brand; $("#hCopy").textContent = CONFIG.about;
   $("#hPrices").innerHTML = priceList();
-  $("#hFlv").innerHTML = FLAVORS.map(f=>`<span>${f.f} ${f.name}</span>`).join("");
+  $("#hFlv").innerHTML = FLAVORS.map(f=>`<span>${f.f} ${esc(f.name)}</span>`).join("");
   openDlg($("#dlgHouse"));
 };
 $("#brand").onclick = e => { e.preventDefault(); $("#house").click(); };
