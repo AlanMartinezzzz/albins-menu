@@ -3,19 +3,25 @@ import assert from "node:assert/strict";
 import { cupSVG, esc } from "../menu/js/cup.js";
 import { FLAVORS } from "../menu/js/config.js";
 
-const svg = cupSVG(FLAVORS[0], "t1", "Mi Smooth");
-test("ids únicos por uid", () => { assert.match(svg, /id="ct1"/); assert.doesNotMatch(cupSVG(FLAVORS[0],"t2","x"), /id="ct1"/); });
-test("trae capas de toppings", () => {
-  assert.equal((svg.match(/class="cap"/g) || []).length, 1);
-  assert.equal((svg.match(/class="sp"/g) || []).length, 52);
-  assert.equal((svg.match(/class="pn"/g) || []).length, 34);
+const svg = cupSVG(FLAVORS[0], "t1");
+test("ids únicos por uid", () => { assert.match(svg, /id="ct1"/); assert.doesNotMatch(cupSVG(FLAVORS[0], "t2"), /id="ct1"/); });
+test("mismo sabor dibuja igual (semilla fija)", () => assert.equal(svg, cupSVG(FLAVORS[0], "t1")));
+test("etiqueta accesible", () => assert.match(svg, /aria-label="Vaso de helado de Fresa"/));
+test("versión decorativa oculta a lectores de pantalla", () => {
+  const d = cupSVG(FLAVORS[0], "t5", true);
+  assert.match(d, /aria-hidden="true"/); assert.doesNotMatch(d, /aria-label/);
 });
-test("mismo sabor dibuja igual (semilla fija)", () => assert.equal(svg, cupSVG(FLAVORS[0], "t1", "Mi Smooth")));
-test("escapa la marca", () => assert.doesNotMatch(cupSVG(FLAVORS[0], "t3", "<b>"), /<b>/));
+test("la paleta lleva el nombre del sabor", () => {
+  for (const f of FLAVORS) assert.match(cupSVG(f, "p"), new RegExp(`>${esc(f.name)}</text>`), f.key);
+});
 test("escapa el nombre del sabor", () => {
-  const out = cupSVG({ ...FLAVORS[0], name: 'a"<i>&' }, "t4", "x");
-  assert.match(out, /aria-label="Vaso de smooth de a&quot;&lt;i&gt;&amp;"/);
+  const out = cupSVG({ ...FLAVORS[0], name: 'a"<i>&' }, "t4");
+  assert.match(out, /aria-label="Vaso de helado de a&quot;&lt;i&gt;&amp;"/);
+  assert.doesNotMatch(out, /<i>/);
 });
-test("etiqueta accesible", () => assert.match(svg, /aria-label="Vaso de smooth de Fresa"/));
-
 test("esc escapa & < > \" '", () => { assert.equal(esc(`&<>"'`), "&amp;&lt;&gt;&quot;&#39;"); });
+test("toppings del vaso: chocolate, anicillo y limón se dibujan sin cambiar el vaso", () => {
+  const f = FLAVORS[4], solo = cupSVG(f, "x"), full = cupSVG(f, "x", false, { choco: true, anis: true, hawa: true });
+  assert.match(full, /id="ccx"/); assert.match(full, /#B8DC5C/); assert.doesNotMatch(solo, /id="ccx"/);
+  for (const line of solo.split("\n")) assert.ok(full.includes(line), line.slice(0, 60));   // el vaso queda igual
+});

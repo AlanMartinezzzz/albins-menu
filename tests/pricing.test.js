@@ -9,7 +9,17 @@ test("anicillo activa el chocolate y cuesta Q5.00", () => {
   const s = toggleTopping(none, "anis");
   assert.deepEqual(s, { choco:true, mani:false, anis:true }); assert.equal(priceOf(s, P), 5);
 });
-test("manía + anicillo sigue en Q5.00", () => assert.equal(priceOf({choco:true,mani:true,anis:true}, P), 5));
+test("es manía o anicillo: elegir uno quita el otro", () => {
+  const s = toggleTopping(toggleTopping(none, "mani"), "anis");
+  assert.deepEqual(s, { choco:true, mani:false, anis:true }); assert.equal(priceOf(s, P), 5);
+});
+test("hawaiana cuesta Q5.00 y no se mezcla con chocolate ni toppings", () => {
+  const H = { ...P, hawaiana: 5 }, s = toggleTopping(toggleTopping(none, "anis"), "hawa");
+  assert.deepEqual(s, { choco:false, mani:false, anis:false, hawa:true });
+  assert.equal(priceOf(s, H), 5);
+  assert.equal(comboText("Mango", s), "Mango · hawaiana");
+  assert.equal(toggleTopping(s, "choco").hawa, false);
+});
 test("quitar chocolate quita manía y anicillo", () =>
   assert.deepEqual(toggleTopping({choco:true,mani:true,anis:false}, "choco"), none));
 test("no muta el estado original", () => { const s = {...none}; toggleTopping(s,"mani"); assert.deepEqual(s, none); });

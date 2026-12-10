@@ -1,225 +1,265 @@
-import { CONFIG, FLAVORS } from "./config.js";
+import { CONFIG, FLAVORS, CHOCOS } from "./config.js";
 import { cupSVG, esc } from "./cup.js";
-import { covered, incomingDecay, titleSize } from "./wipe.js";
-import { toggleTopping, priceOf, money, comboText } from "./pricing.js";
+import { chocoSVG } from "./choco.js";
+import { fitCard, offset, activeIndex, snapPos, cover } from "./ring.js";
+import { toggleTopping, priceOf, chocoPrice, money, comboText } from "./pricing.js";
 
 const $ = s => document.querySelector(s);
-const stage = $("#stage"), tabsEl = $("#tabs"), uline = $("#uline"), rail = $("#rail"), dock = $("#dock");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const N = FLAVORS.length;
-let cur = 0, busy = false, mobile = false, sc = 1;
-let state = { choco:false, mani:false, anis:false };
+const root = document.documentElement;
+/* anillo de la portada: muestra helados o chocos, según el selector */
+const RINGS = { helados: FLAVORS.map(f => [f, cupSVG]), chocos: CHOCOS.map(f => [f, chocoSVG]) };
+let RING = RINGS.helados, N = RING.length;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-$("#brandName").textContent = CONFIG.brand;
+if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hidden = false; }
 
-/* ---------- composición (px de diseño) ---------- */
-const LAYOUT = {
-  desk: { pw:1440, ph:900, cup:{x:570,y:150,w:300}, shadow:{x:590,y:640,w:260,h:44}, titleMid:443, cap:424, maxW:1400,
-    pieces:[[325,205,96,-20],[1000,176,138,22],[242,491,144,18],[1189,425,118,-36],[975,601,90,53],[-38,585,257,-44],[1285,28,202,68]] },
-  mob:  { pw:640, ph:620, cup:{x:180,y:62,w:280}, shadow:{x:205,y:524,w:230,h:36}, titleMid:292, cap:300, maxW:600,
-    pieces:[[40,96,74,-20],[470,70,96,22],[18,352,96,18],[506,320,86,-36],[438,500,66,53],[-70,470,180,-44],[520,-50,150,68]] }
-};
-const DETAIL = new Set([0,3,5,6]); // posiciones 1,4,6,7
+/* =========================================================
+   1) MENÚ Y DIÁLOGO — lo esencial, va primero
+   ========================================================= */
+const fresh = () => ({ choco:false, mani:false, anis:false, hawa:false });
+/* cada sección del menú: sus productos, su barra "¿Cómo lo quieres?", su precio y su dibujo */
+const MENUS = [
+  { grid: $("#grid"), opts: $("#opts"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: cupSVG,
+    toggle: toggleTopping, chips: ["choco", "mani", "anis", "hawa"],
+    hint: "El extra es manía o anicillo, y va sobre el chocolate. La Hawaiana va sola.",
+    fits: (f, o) => !o.st.hawa || !!f.hawaiana,
+    options: [
+      { id:"solo",  label:"Solo",                 st:{} },
+      { id:"choco", label:"Con chocolate",        st:{ choco:true } },
+      { id:"mani",  label:"Chocolate + manía",    st:{ choco:true, mani:true } },
+      { id:"anis",  label:"Chocolate + anicillo", st:{ choco:true, anis:true } },
+      { id:"hawa",  label:"Hawaiana",             st:{ hawa:true }, note:"limón y pepita · Piña y Mango" }
+    ] },
+  { grid: $("#chocoGrid"), opts: $("#chocoOpts"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoSVG,
+    toggle: (s, k) => ({ ...toggleTopping(s, k), choco: false }), chips: ["mani", "anis"],  // el chocolate ya viene incluido
+    hint: "Ya viene bañado en chocolate. Encima puede llevar manía o anicillo.",
+    fits: () => true,
+    options: [
+      { id:"solo", label:"Con chocolate", st:{} },
+      { id:"mani", label:"+ manía",       st:{ mani:true } },
+      { id:"anis", label:"+ anicillo",    st:{ anis:true } }
+    ] }
+];
 
-function slideHTML(f, i, L){
-  const h = L.cup.w*430/240;
-  const pieces = L.pieces.map(([x,y,s,rot],p)=>{
-    const em = f.mix ? f.mix[p % f.mix.length] : (DETAIL.has(p) ? f.d : f.f);
-    const edge = p >= 5;
-    return `<div class="piece ${edge?"edge":""}" data-l="${edge?"edge":"fruit"}" aria-hidden="true"
-      style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;font-size:${s*.86}px">
-      <span style="--r:${rot+6*i}deg;--dur:${5+(p%3)}s;--dl:-${p*.7}s">${em}</span></div>`;
-  }).join("");
-  return `<div class="plane">
-    <h2 class="title" data-l="title">${esc(f.name)}</h2>
-    <div class="shadow" data-l="shadow" style="left:${L.shadow.x}px;top:${L.shadow.y}px;width:${L.shadow.w}px;height:${L.shadow.h}px"></div>
-    <div class="cup" data-l="cup" style="left:${L.cup.x}px;top:${L.cup.y}px;width:${L.cup.w}px;height:${h}px">${cupSVG(f, f.key, CONFIG.brand)}</div>
-    ${pieces}
-  </div>`;
-}
-
-/* ---------- construir ---------- */
-FLAVORS.forEach((f,i)=>{
-  const s = document.createElement("section");
-  s.className = "slide"; s.id = "slide-"+f.key;
-  s.style.setProperty("--s", f.s); s.style.setProperty("--k", f.k);
-  s.setAttribute("aria-roledescription","sabor"); s.setAttribute("aria-label", `${f.name}, ${i+1} de ${N}`);
-  stage.appendChild(s);
-  const b = document.createElement("button");
-  b.className = "tab"; b.textContent = f.name; b.dataset.i = i; b.setAttribute("aria-pressed","false");
-  b.setAttribute("aria-controls", s.id);
-  tabsEl.appendChild(b);
-});
-const slides = [...stage.children], tabs = [...tabsEl.querySelectorAll(".tab")];
-
-let lastMode = null;
-function layout(){
-  const W = innerWidth, H = innerHeight;
-  mobile = W <= 820 || H > W;
-  const mode = mobile ? "mob" : "desk", L = LAYOUT[mode];
-  if (mode !== lastMode){ slides.forEach((s,i)=> s.innerHTML = slideHTML(FLAVORS[i], i, L)); lastMode = mode; }
-  let cy;
-  if (mobile){
-    const top = rail.getBoundingClientRect().bottom + 4, bot = dock.getBoundingClientRect().top - 4;
-    const rh = Math.max(1, bot - top);
-    sc = Math.min(W/L.pw, rh/L.ph); cy = top + rh/2;
-  } else { sc = Math.min(W/L.pw, H/L.ph); cy = H/2; }
-  const rs = document.documentElement.style;
-  rs.setProperty("--pw", `${L.pw}px`); rs.setProperty("--ph", `${L.ph}px`); rs.setProperty("--sc", `${sc}`); rs.setProperty("--cy", `${cy}px`);
-  fitTitles(L, W);
-  moveUnderline();
-}
-
-/* Ajuste óptico del título con Canvas */
-const cvs = document.createElement("canvas").getContext("2d");
-function fitTitles(L, W){
-  const maxW = mobile ? Math.min(L.maxW, .92*W/sc) : Math.min(L.maxW, .96*W/sc);
-  slides.forEach((s,i)=>{
-    const t = s.querySelector(".title"), name = FLAVORS[i].name;
-    const ls = name.length > 6 ? -.045 : -.028;
-    cvs.font = document.fonts && !document.fonts.check('100px "Instrument Serif"') ? `400 100px Georgia, serif` : `400 100px "Instrument Serif", Georgia, serif`;
-    let w;
-    if ("letterSpacing" in cvs){ cvs.letterSpacing = (ls*100)+"px"; const m = cvs.measureText(name); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; }
-    else { const m = cvs.measureText(name); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight + ls*100*(name.length-1); }
-    const fs = titleSize(w, maxW, L.cap);
-    t.style.fontSize = fs+"px"; t.style.letterSpacing = ls+"em";
-    t.style.top = (L.titleMid - .53*fs)+"px";
-  });
-}
-
-/* ---------- selección ---------- */
-function applyChrome(i){
-  const f = FLAVORS[i];
-  document.documentElement.style.setProperty("--surface", f.s);
-  document.documentElement.style.setProperty("--ink", f.k);
-  document.querySelector('meta[name="theme-color"]').content = f.s;
-  tabs.forEach((t,j)=>t.setAttribute("aria-pressed", j===i ? "true":"false"));
-  slides.forEach((s,j)=>{ const on = j===i; s.toggleAttribute("inert", !on); s.setAttribute("aria-hidden", on?"false":"true"); });
-  $("#mobname").textContent = f.name;
-  moveUnderline(); updatePrice(false);
-  tabs[i].scrollIntoView({ block:"nearest", inline:"center", behavior: reduce.matches ? "auto" : "smooth" });
-}
-function moveUnderline(){
-  const t = tabs[cur]; if (!t) return;
-  uline.style.width = t.offsetWidth+"px";
-  const x = t.getBoundingClientRect().left - tabsEl.getBoundingClientRect().left + tabsEl.scrollLeft - tabsEl.clientLeft;
-  uline.style.transform = `translateX(${x}px)`;
-}
-
-const IN_OFF = { title:.40, shadow:.30, cup:.15, fruit:.55, edge:.75 };
-
-function go(to, dir){
-  to = (to + N) % N;
-  if (busy || to === cur) return;
-  const old = slides[cur], nw = slides[to];
-  if (!dir) dir = to > cur ? 1 : -1;
-  cur = to; applyChrome(cur);
-  slides.forEach(s=>s.classList.remove("arrive"));
-  if (reduce.matches){ old.classList.remove("on"); nw.classList.add("on"); return; }
-  busy = true;
-  nw.classList.add("on"); nw.style.zIndex = 1; old.style.zIndex = 2;
-  const W = innerWidth, oldL = [...old.querySelectorAll("[data-l]")], newL = [...nw.querySelectorAll("[data-l]")];
-  const t0 = performance.now(), D = 970;
-  const frame = now => {
-    const t = Math.min(1, (now - t0)/D), c = covered(t);
-    old.style.clipPath = dir > 0 ? `inset(0 ${c*100}% 0 0)` : `inset(0 0 0 ${c*100}%)`;
-    const o = -dir * .14 * W * c / sc;
-    oldL.forEach(el => el.style.translate = `${o}px 0`);
-    const decay = incomingDecay(t);
-    newL.forEach(el => el.style.translate = `${dir * IN_OFF[el.dataset.l] * W * decay / sc}px 0`);
-    if (t < 1) requestAnimationFrame(frame);
-    else {
-      old.classList.remove("on");
-      [old, nw].forEach(s => { s.style.clipPath = ""; s.style.zIndex = ""; });
-      [...oldL, ...newL].forEach(el => el.style.translate = "");
-      busy = false;
-    }
+MENUS.forEach((m, mi) => {
+  m.pick = m.options[0];
+  if (m.P) m.opts.innerHTML = `<legend>¿Cómo lo quieres?</legend>` + m.options.map((o, i) => `<label class="opt"><input type="radio" name="como${mi}" value="${i}" ${i ? "" : "checked"}>
+    <span>${o.label}${o.note ? ` <small>${o.note}</small>` : ""}</span><b>${money(m.price({ ...fresh(), ...o.st }, m.P))}</b></label>`).join("");
+  else m.opts.hidden = true;
+  m.draw = () => {
+    // solo se muestran los productos que admiten la opción elegida
+    const st = { ...fresh(), ...m.pick.st };
+    m.grid.innerHTML = m.items.map((f, i) => !m.fits(f, m.pick) ? "" : `<li style="--n:${i}"><button class="card" type="button" data-i="${i}" style="--s:${f.s};--k:${f.k}">
+      ${m.P ? `<span class="card-price">${money(m.price(st, m.P))}</span>` : ""}
+      <span class="card-art">${m.art(f, `m${mi}_${i}`, true, st)}</span>
+      <span class="card-name">${esc(f.name)}</span>
+      <span class="card-sub">${m.pick.label}</span>
+    </button></li>`).join("");
   };
-  requestAnimationFrame(frame);
-}
-
-/* ---------- toppings y precio ---------- */
-const priceNow = () => priceOf(state, CONFIG.prices);
-function updatePrice(bump){
-  const b = $("#price"), v = money(priceNow());
-  if (b.textContent !== v){ b.textContent = v; if (bump){ b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); } }
-  $("#combo").textContent = comboText(FLAVORS[cur].name, state);
-  document.body.classList.toggle("t-choco", state.choco);
-  document.body.classList.toggle("t-mani", state.mani);
-  document.body.classList.toggle("t-anis", state.anis);
-  const top = state.mani || state.anis;
-  document.querySelectorAll(".chip").forEach(c=>{
-    const k = c.dataset.t; c.setAttribute("aria-pressed", state[k] ? "true" : "false");
-    const em = c.querySelector("em");
-    if (k === "choco") em.textContent = top ? "incluido" : "+" + money(CONFIG.prices.choco - CONFIG.prices.base);
-    else em.textContent = top && !state[k] ? "incluido" : money(CONFIG.prices.topping);
+  m.opts.addEventListener("change", e => {
+    m.pick = m.options[+e.target.value]; m.draw();
+    e.target.closest(".opt").scrollIntoView({ block: "nearest", inline: "center", behavior: reduce.matches ? "auto" : "smooth" });
   });
+  // inclinación 3D hacia el cursor o el dedo
+  m.grid.addEventListener("pointermove", e => {
+    const c = e.target.closest(".card"); if (!c || reduce.matches) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.classList.add("tilt");
+    c.style.setProperty("--ry", `${((x - .5) * 18).toFixed(1)}deg`); c.style.setProperty("--rx", `${((.5 - y) * 14).toFixed(1)}deg`);
+    c.style.setProperty("--gx", `${(x * 100) | 0}%`); c.style.setProperty("--gy", `${(y * 100) | 0}%`);
+  });
+  m.grid.addEventListener("pointerout", e => {
+    const c = e.target.closest(".card"); if (!c || c.contains(e.relatedTarget)) return;
+    c.classList.remove("tilt"); c.style.removeProperty("--rx"); c.style.removeProperty("--ry");
+  });
+  m.grid.addEventListener("click", e => { const b = e.target.closest(".card"); if (b) openItem(m, +b.dataset.i, b); });
+  m.draw();
+});
+
+const dlg = $("#dlg");
+let opener = null, menu = MENUS[0], cur = 0, state = fresh();
+
+function updatePrice(){
+  const f = menu.items[cur];
+  // foto real si el sabor la tiene (config.js → photo); si no, el dibujo con sus toppings
+  $("#dArt").innerHTML = f.photo ? `<img src="${esc(f.photo)}" alt="Vaso de helado de ${esc(f.name)}" width="600" height="800">` : menu.art(f, "d", false, state);
+  if (!menu.P) return;
+  $("#dPrice").textContent = money(menu.price(state, menu.P));
+  $("#dCombo").textContent = comboText(f.name, state);
+  dlg.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", state[c.dataset.t] ? "true" : "false"));
 }
-document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
-  state = toggleTopping(state, c.dataset.t);
-  updatePrice(true); hold(30000);
-}));
-
-/* ---------- autoplay ---------- */
-let holdUntil = performance.now() + 6000, lastAdv = performance.now();
-const hold = ms => { holdUntil = Math.max(holdUntil, performance.now() + ms); };
-const dialogs = [$("#dlgNotes"), $("#dlgHouse")];
-setInterval(()=>{
-  const now = performance.now();
-  if (document.hidden || busy || dialogs.some(d=>d.open) || now < holdUntil) { if (now < holdUntil) lastAdv = now; return; }
-  if (now - lastAdv >= 3500){ lastAdv = now; go(cur+1, 1); }
-}, 200);
-
-/* ---------- controles ---------- */
-const nav = (to, dir) => { hold(12000); go(to, dir); };
-$("#prev").onclick = () => nav(cur-1, -1);
-$("#next").onclick = () => nav(cur+1, 1);
-tabs.forEach(t => t.onclick = () => nav(+t.dataset.i));
-addEventListener("keydown", e => {
-  if (dialogs.some(d=>d.open)) return;
-  if (e.key === "ArrowRight") nav(cur+1, 1);
-  if (e.key === "ArrowLeft")  nav(cur-1, -1);
-});
-let px = null;
-stage.addEventListener("pointerdown", e => { if (dialogs.some(d=>d.open)) return; px = { x:e.clientX, y:e.clientY }; });
-addEventListener("pointerup", e => {
-  if (!px) return; const dx = e.clientX - px.x, dy = e.clientY - px.y; px = null;
-  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) nav(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-});
-addEventListener("pointercancel", () => px = null);
-
-/* ---------- paneles ---------- */
-let opener = null;
-function priceList(){
-  const P = CONFIG.prices, p = priceNow();
-  return [["Smooth solo", P.base], ["Con chocolate", P.choco], ["Chocolate + manía o anicillo", P.topping]]
-    .map(([n,v]) => `<li class="${v===p?"cur":""}"><span>${n}</span><b>${money(v)}</b></li>`).join("");
+function openItem(m, i, from){
+  const f = m.items[i];
+  menu = m; cur = i; opener = from; state = { ...fresh(), ...m.pick.st };
+  dlg.querySelectorAll(".chip").forEach(c => c.hidden = !m.chips.includes(c.dataset.t) || (c.dataset.t === "hawa" && !f.hawaiana));
+  $("#dHint").textContent = m.hint;
+  $("#dPriceBox").hidden = !m.P;
+  dlg.style.setProperty("--s", f.s);
+  $("#dName").textContent = f.name;
+  $("#dNote").textContent = f.note || ""; $("#dNote").hidden = !f.note;
+  $("#dCopy").textContent = f.copy || ""; $("#dCopy").hidden = !f.copy;
+  updatePrice();
+  dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
 }
-function openDlg(d){ opener = document.activeElement; hold(6000); d.showModal(); }
-dialogs.forEach(d=>{
-  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
-  d.addEventListener("close", () => { hold(6000); opener && opener.focus && opener.focus(); });
+dlg.addEventListener("click", e => {
+  if (e.target === dlg || e.target.closest("[data-close]")) dlg.close ? dlg.close() : dlg.removeAttribute("open");
+  const c = e.target.closest(".chip"); if (c){ state = menu.toggle(state, c.dataset.t); updatePrice(); }
 });
-$("#notes").onclick = () => {
-  const i = cur, f = FLAVORS[i];
-  const art = $("#nArt"); art.style.setProperty("--s", f.s); art.innerHTML = cupSVG(f, "dlg", CONFIG.brand);
-  $("#nTitle").textContent = f.name; $("#nNote").textContent = f.note; $("#nCopy").textContent = f.copy;
-  $("#nPrices").innerHTML = priceList();
-  openDlg($("#dlgNotes"));
-};
-$("#house").onclick = () => {
-  $("#hTitle").textContent = CONFIG.brand; $("#hCopy").textContent = CONFIG.about;
-  $("#hPrices").innerHTML = priceList();
-  $("#hFlv").innerHTML = FLAVORS.map(f=>`<span>${f.f} ${esc(f.name)}</span>`).join("");
-  openDlg($("#dlgHouse"));
-};
-$("#brand").onclick = e => { e.preventDefault(); $("#house").click(); };
+dlg.addEventListener("close", () => opener && opener.focus());
 
-/* ---------- inicio ---------- */
-addEventListener("resize", layout);
-if (window.ResizeObserver) new ResizeObserver(moveUnderline).observe(tabsEl);
-layout();
-slides[0].classList.add("on"); if (!reduce.matches) slides[0].classList.add("arrive");
-applyChrome(0);
-document.fonts && document.fonts.load('400 100px "Instrument Serif"').then(layout).catch(()=>{});
-document.fonts && document.fonts.ready.then(layout);
+/* =========================================================
+   2) MOVIMIENTO — si algo falla aquí, el menú sigue usable
+   ========================================================= */
+try {
+  const ring = $("#ring"), scene = $("#ringScene"), now = () => performance.now(), AUTO = 3200;
+  let cards = [], key = "helados";
+  let pos = 0, cw = 0, active = -1, tween = null, drag = null, idleUntil = 0, nextAuto = 0, raf = 0, heroOn = true;
+
+  function buildRing(k){
+    key = k; RING = RINGS[k]; N = RING.length;
+    ring.innerHTML = RING.map(([f, art], i) => `<div class="ring-card" data-i="${i}" style="--s:${f.s};--k:${f.k}">
+      ${art(f, `g${k}${i}`, true)}</div>`).join("");
+    cards = [...ring.children];
+    $("#ringDots").innerHTML = RING.map(() => "<span><i></i></span>").join("");
+    $("#ringList").innerHTML = RING.map(([f], i) => `<button type="button" class="ring-chip" data-i="${i}" style="--s:${f.s};--j:${f.j2 || f.c2}">${esc(f.name)}</button>`).join("");
+    const P = k === "chocos" ? CONFIG.chocoPrices : CONFIG.prices;
+    $("#nowPrice").textContent = (k === "chocos" ? "" : "Desde ") + money(P.base);
+    $("#nowKind").textContent = k === "chocos" ? "Bañado en chocolate" : "Vaso de helado";
+    const cta = $("#heroCta"); cta.href = k === "chocos" ? "#chocos" : "#menu"; cta.textContent = k === "chocos" ? "Ver chocos" : "Ver helados";
+    pos = 0; tween = null; active = -1; idleUntil = nextAuto = now() + AUTO;
+  }
+
+  function drawRing(){
+    cards.forEach((c, i) => {
+      const v = cover(offset(i, pos, N), cw);
+      c.style.transform = `translate3d(${v.x.toFixed(1)}px,0,${v.z.toFixed(1)}px) rotateY(${v.ry.toFixed(1)}deg) scale(${v.scale.toFixed(3)})`;
+      c.style.opacity = v.opacity; c.style.zIndex = v.zIndex;
+    });
+    const i = activeIndex(pos, N);
+    if (i !== active){
+      active = i;
+      const name = RING[i][0].name, meta = $(".now-meta");
+      $("#flavorName").textContent = name;
+      $("#flavorLetters").innerHTML = [...name].map((ch, k) => `<span style="--i:${k}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
+      meta.classList.remove("swap"); void meta.offsetWidth; meta.classList.add("swap");   // reinicia la animación
+      $("#nowCount").textContent = `${String(i + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
+      root.style.setProperty("--panel", RING[i][0].s);
+      cards.forEach((c, j) => c.classList.toggle("on", j === i));
+      [...$("#ringDots").children].forEach((d, j) => d.className = j === i ? "on" : j < i ? "done" : "");
+      const list = $("#ringList");
+      [...list.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+      // en celular la lista se desliza: deja el actual a la vista sin mover la página
+      if (list.scrollWidth > list.clientWidth){ const b = list.children[i]; list.scrollTo({ left: b.offsetLeft - (list.clientWidth - b.offsetWidth) / 2, behavior: reduce.matches ? "auto" : "smooth" }); }
+    }
+  }
+  const moving = () => heroOn && (tween || drag || !reduce.matches);
+  function tick(t){
+    if (tween){
+      const p = clamp((t - tween.t0) / tween.d), e = 1 - (1 - p) ** 3;
+      pos = tween.from + (tween.to - tween.from) * e;
+      if (p >= 1) tween = null;
+    } else if (!drag && !reduce.matches && t > idleUntil && t > nextAuto){
+      goTo(Math.round(pos) + 1, false);   // avance automático
+    }
+    drawRing();
+    raf = moving() ? requestAnimationFrame(tick) : 0;
+  }
+  const kick = () => { if (!raf && moving()) raf = requestAnimationFrame(tick); };
+
+  function goTo(to, byUser = true){
+    if (byUser) idleUntil = now() + 5000;
+    nextAuto = now() + AUTO;
+    $("#ringDots").classList.toggle("run", !byUser && !reduce.matches);
+    if (reduce.matches){ tween = null; pos = to; drawRing(); return; }
+    tween = { from: pos, to, t0: now(), d: 700 }; kick();
+  }
+  const step = dir => goTo(snapPos(tween ? tween.to : pos, dir));
+  // ir a la tarjeta i por el camino más corto
+  const jump = i => goTo(Math.round(pos) + Math.round(offset(i, Math.round(pos), N)));
+
+  $("#ringPick").addEventListener("change", e => { buildRing(e.target.value); drawRing(); kick(); });
+  $("#ringPrev").onclick = () => step(-1);
+  $("#ringNext").onclick = () => step(1);
+  $("#ringList").addEventListener("click", e => { const b = e.target.closest(".ring-chip"); if (b) jump(+b.dataset.i); });
+
+  scene.addEventListener("pointerdown", e => {
+    drag = { x: e.clientX, p: pos, moved: false }; tween = null;
+    scene.setPointerCapture(e.pointerId); kick();
+  });
+  scene.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 6) drag.moved = true;
+    pos = drag.p - dx / (cw * .8);
+    drawRing();
+  });
+  scene.addEventListener("pointerup", e => {
+    if (!drag) return;
+    const moved = drag.moved; drag = null;
+    if (moved) return goTo(Math.round(pos));
+    // toque sin arrastrar: la del centro abre su detalle; otra, viene al centro
+    const c = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains("ring-card"));
+    if (!c) return goTo(Math.round(pos));
+    const i = +c.dataset.i;
+    if (i === active){ const m = MENUS[key === "chocos" ? 1 : 0], keep = m.pick; m.pick = m.options[0]; openItem(m, i, $("#heroCta")); m.pick = keep; goTo(Math.round(pos)); }
+    else jump(i);
+  });
+  scene.addEventListener("pointercancel", () => { if (drag){ drag = null; goTo(Math.round(pos)); } });
+
+  /* partículas del panel: gotitas, cristalitos y confeti */
+  const conf = ["#FFD6E0","#FFE0CC","#FFF3C4","#CDEFE0","#D4EAFB","#E3D4F5"];
+  $("#drops").innerHTML = Array.from({ length: 22 }, (_, i) => {
+    const kind = ["", "cr", "cf"][i % 3];
+    return `<span class="drop ${kind}" style="--x:${(i * 37) % 100}%;--z:${6 + (i * 7) % 12}px;--d:${9 + (i * 5) % 8}s;--dl:-${(i * 1.3).toFixed(1)}s;--dx:${((i % 5) - 2) * 18}px;--cc:${conf[i % 6]}"></span>`;
+  }).join("");
+
+  /* secciones visibles: solo ellas se animan */
+  const burst = $("#burst"), hero = $("#top"), end = $("#pedido");
+  if ("IntersectionObserver" in window){
+    new IntersectionObserver(es => es.forEach(e => {
+      e.target.classList.toggle("live", e.isIntersecting);
+      if (e.target === hero){ heroOn = e.isIntersecting; kick(); }
+    })).observe(hero);
+    const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("live", e.isIntersecting)));
+    live.observe(burst); live.observe(end);
+  } else [hero, burst, end].forEach(el => el.classList.add("live"));
+
+  /* scroll: texto editorial y panel que se expande */
+  const t1 = $("#heroTitle .t1"), t2 = $("#heroTitle .t2"), panel = $("#burstPanel"), phrase = $("#burstPhrase");
+  let burstTop = 0, burstRange = 1, ticking = false;
+
+  function onScroll(){
+    ticking = false;
+    const y = scrollY, W = innerWidth, H = innerHeight, still = reduce.matches;
+    // al bajar, cada línea del título se va hacia su lado
+    t1.style.transform = still ? "" : `translate3d(${-y * .6}px,0,0)`;
+    t2.style.transform = still ? "" : `translate3d(${y * .6}px,0,0)`;
+    // panel: del tamaño de una tarjeta a pantalla completa (esquinas fuera de la pantalla al final)
+    const p = clamp((y - burstTop) / (burstRange * .6)), e = still ? 1 : 1 - (1 - p) ** 3;
+    const sx = cw / (W + 240), sy = cw * 1.38 / (H + 240);
+    panel.style.transform = `scale(${sx + (1 - sx) * e},${sy + (1 - sy) * e})`;
+    const o = still ? 1 : clamp((p - .55) / .35);
+    phrase.style.opacity = o;
+    phrase.style.transform = `translate3d(0,${(1 - o) * 24}px,0)`;
+  }
+  addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  function layout(){
+    cw = fitCard(innerWidth, scene.clientHeight);   // el escenario entre las dos líneas del título
+    root.style.setProperty("--c", cw + "px");
+    drawRing();
+    burstTop = burst.getBoundingClientRect().top + scrollY;
+    burstRange = burst.offsetHeight - innerHeight;
+    onScroll();
+  }
+
+  addEventListener("resize", layout);
+  // el escenario cambia de alto también al girar el teléfono o al mostrarse/ocultarse la barra del navegador
+  if ("ResizeObserver" in window) new ResizeObserver(() => layout()).observe(scene);
+  reduce.addEventListener && reduce.addEventListener("change", () => { layout(); kick(); });
+  document.fonts && document.fonts.ready.then(layout);
+  buildRing("helados"); layout(); kick();
+} catch (err) {
+  console.error("Animación desactivada:", err);
+}
