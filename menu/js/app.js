@@ -1,15 +1,15 @@
 import { CONFIG, FLAVORS } from "./config.js";
 import { cupSVG } from "./cup.js";
+import { toggleTopping, priceOf, money, comboText } from "./pricing.js";
 
 const $ = s => document.querySelector(s);
 const stage = $("#stage"), tabsEl = $("#tabs"), uline = $("#uline"), rail = $("#rail"), dock = $("#dock");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const N = FLAVORS.length;
 let cur = 0, busy = false, mobile = false, sc = 1;
-const state = { choco:false, mani:false, anis:false };
+let state = { choco:false, mani:false, anis:false };
 
 $("#brandName").textContent = CONFIG.brand;
-const money = v => "Q" + v.toFixed(2);
 
 /* ---------- composición (px de diseño) ---------- */
 const LAYOUT = {
@@ -145,16 +145,11 @@ function go(to, dir){
 }
 
 /* ---------- toppings y precio ---------- */
-function priceNow(){
-  if (state.mani || state.anis) return CONFIG.prices.topping;
-  if (state.choco) return CONFIG.prices.choco;
-  return CONFIG.prices.base;
-}
+const priceNow = () => priceOf(state, CONFIG.prices);
 function updatePrice(bump){
   const b = $("#price"), v = money(priceNow());
   if (b.textContent !== v){ b.textContent = v; if (bump){ b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); } }
-  const extras = [state.choco && "chocolate", state.mani && "manía", state.anis && "anicillo"].filter(Boolean);
-  $("#combo").textContent = [FLAVORS[cur].name, ...extras].join(" · ");
+  $("#combo").textContent = comboText(FLAVORS[cur].name, state);
   document.body.classList.toggle("t-choco", state.choco);
   document.body.classList.toggle("t-mani", state.mani);
   document.body.classList.toggle("t-anis", state.anis);
@@ -167,9 +162,7 @@ function updatePrice(bump){
   });
 }
 document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
-  const k = c.dataset.t;
-  if (k === "choco"){ state.choco = !state.choco; if (!state.choco){ state.mani = state.anis = false; } }
-  else { state[k] = !state[k]; if (state[k]) state.choco = true; }   // manía/anicillo van sobre el chocolate
+  state = toggleTopping(state, c.dataset.t);
   updatePrice(true); hold(30000);
 }));
 
