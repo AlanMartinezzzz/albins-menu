@@ -2,6 +2,7 @@ function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let 
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const hash = s => [...s].reduce((a,c)=>Math.imul(a ^ c.charCodeAt(0), 16777619), 2166136261);
 const f1 = n => n.toFixed(1);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* ---------- el vaso (SVG) ---------- */
 export function cupSVG(f, uid, brand){
@@ -30,7 +31,7 @@ export function cupSVG(f, uid, brand){
     nuts += `<g class="pn" style="--d:${(r()*420)|0}ms"><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#D9A35F" stroke="#9C6A2E" stroke-width=".8" transform="rotate(${a} ${f1(x)} ${f1(y)})"/><circle cx="${f1(x-1)}" cy="${f1(y-1)}" r="1" fill="#F3D39C"/></g>`;
   }
   const cap = "M21 78 C28 42 70 26 120 24 C170 26 212 42 219 78 L216 86 Q210 104 203 88 L184 90 Q176 122 167 91 L138 93 Q130 136 121 93 L92 92 Q84 112 76 91 L52 89 Q44 108 37 88 L24 86 Z";
-  return `<svg viewBox="0 -70 240 430" role="img" aria-label="Vaso de smooth de ${f.name}">
+  return `<svg viewBox="0 -70 240 430" role="img" aria-label="Vaso de smooth de ${esc(f.name)}">
   <defs>
     <clipPath id="c${uid}"><path d="${body}"/><path d="${dome}"/></clipPath>
     <linearGradient id="j${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f.j}"/><stop offset="1" stop-color="${f.j2}"/></linearGradient>
@@ -41,7 +42,7 @@ export function cupSVG(f, uid, brand){
   </defs>
   <g transform="translate(130 -66) rotate(6)">
     <rect width="15" height="300" rx="3" fill="url(#w${uid})"/>
-    <text x="5" y="22" transform="rotate(90 5 22)" font-family="Inter,sans-serif" font-size="9" font-style="italic" fill="#7A5530" letter-spacing="1">${brand}</text>
+    <text x="5" y="22" transform="rotate(90 5 22)" font-family="Inter,sans-serif" font-size="9" font-style="italic" fill="#7A5530" letter-spacing="1">${esc(brand)}</text>
   </g>
   <g clip-path="url(#c${uid})">
     <rect x="0" y="18" width="240" height="340" fill="url(#j${uid})"/>
