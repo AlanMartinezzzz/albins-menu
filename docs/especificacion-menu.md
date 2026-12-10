@@ -12,20 +12,10 @@ El cliente escanea un QR en el mostrador, ve los sabores de forma llamativa y mo
 Smooth/granizado de fruta en vaso plástico transparente con pajilla de madera (ver foto de referencia
 en `assets/fotos/`). El vaso del menú es un dibujo SVG que imita ese producto.
 
-## Sabores (10)
+## Sabores (9)
 
-| Clave | Nombre | Fondo | Tinta | Fruta / detalle |
-| --- | --- | --- | --- | --- |
-| fresa | Fresa | #FFD3D9 | #7C1626 | 🍓 / 🍓 |
-| oreo | Oreo | #2C2A2E | #F3EEE6 | 🍪 / 🥛 |
-| coco | Coco | #F2E9DA | #4A3527 | 🥥 / 🌴 |
-| vainilla | Vainilla | #FFF0C7 | #6B4A12 | 🍦 / 🌼 |
-| mocca | Mocca | #6E4A3A | #FBEBDD | ☕ / 🍫 |
-| pina | Piña | #FFE680 | #5A4400 | 🍍 / 🧊 |
-| mango | Mango | #FFB84D | #5A2600 | 🥭 / 🧊 |
-| chocolate | Chocolate | #3B2219 | #F6DCC6 | 🍫 / 🍪 |
-| mora | Mora | #4A1E4E | #F8E0F4 | 🫐 / 🍇 |
-| frutas | Frutas | #FF8D7E | #4A1010 | mezcla 🍓🍍🥭🍉🍇🍌🫐 |
+Fresa, Oreo, Vainilla, Coco, Piña, Frutas, Moca, Chocolate, Mango. Colores y descripciones en
+`menu/js/config.js` (fondo pastel `s`, tinta `k`, helado `j`/`j2`, detalle del vaso `detail`).
 
 ## Precios y reglas de toppings
 
@@ -38,22 +28,18 @@ en `assets/fotos/`). El vaso del menú es un dibujo SVG que imita ese producto.
 - Manía + anicillo juntos: **Q5.00** (pendiente de confirmar por el dueño).
 - Los toppings elegidos se mantienen al cambiar de sabor.
 
-## Diseño y comportamiento
+## Diseño y comportamiento (versión 2, 2026-12-10)
 
-- Una pantalla por sabor: fondo de color, nombre gigante en serif (Instrument Serif) detrás del vaso,
-  5 frutas flotando y 2 frutas borrosas en las orillas.
-- Arriba: marca, pestañas de sabores (con subrayado del seleccionado), botón "Nosotros".
-- Abajo: flechas, panel "Tu smooth" (precio grande + combinación + botones de toppings), "Ver sabor".
-- Cambio de sabor: pestañas, flechas, teclado (← →) y deslizar el dedo (> 45 px horizontal).
-- Transición de cortina de 970 ms con la curva definida; con movimiento reducido el cambio es inmediato.
-- Cambio automático cada 3.5 s; se pausa 12 s tras cambiar sabor, 30 s tras tocar un topping,
-  6 s tras cerrar un panel, y mientras un panel está abierto o la pestaña está oculta.
-- Paneles: "Ver sabor" (vaso, nombre, nota, descripción, precios) y "Nosotros" (presentación).
-  Se cierran con botón, Escape o tocando fuera.
-- Móvil primero: debe verse bien en 390×844, 320×640, 768×1024 y 844×390.
+- Paleta pastel sobre crema #FFF8F1, texto ciruela #3A2540; títulos en Fredoka, cuerpo con fuente del sistema.
+- Vaso SVG fiel a la foto: cono transparente, granizado con cristalitos, paleta de madera con el nombre del sabor.
+- Portada con carrusel coverflow (Helados / Chocos), panel que se expande al bajar, cuadrícula de sabores con barra fija "¿Cómo lo quieres?" que cambia los precios, y diálogo nativo por sabor.
+- Solo se animan transform y opacity; todo se pausa fuera de pantalla o con la pestaña oculta.
+- Debe verse bien en 320, 390 y 768 px de ancho sin desplazamiento horizontal.
 
 ## Pendientes del dueño
 
 - Nombre real del negocio (hoy dice "Mi Smooth").
+- Tamaños de vaso.
+- Forma de pedir (WhatsApp, en persona…).
 - Confirmar precio de manía + anicillo juntos.
 - Foto del producto para `assets/fotos/`.
