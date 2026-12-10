@@ -76,7 +76,7 @@ function fitTitles(L, W){
   slides.forEach((s,i)=>{
     const t = s.querySelector(".title"), name = FLAVORS[i].name;
     const ls = name.length > 6 ? -.045 : -.028;
-    cvs.font = `400 100px "Instrument Serif", Georgia, serif`;
+    cvs.font = document.fonts && !document.fonts.check('100px "Instrument Serif"') ? `400 100px Georgia, serif` : `400 100px "Instrument Serif", Georgia, serif`;
     let w;
     if ("letterSpacing" in cvs){ cvs.letterSpacing = (ls*100)+"px"; const m = cvs.measureText(name); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; }
     else { const m = cvs.measureText(name); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight + ls*100*(name.length-1); }
@@ -101,7 +101,8 @@ function applyChrome(i){
 function moveUnderline(){
   const t = tabs[cur]; if (!t) return;
   uline.style.width = t.offsetWidth+"px";
-  uline.style.transform = `translateX(${t.offsetLeft}px)`;
+  const x = t.getBoundingClientRect().left - tabsEl.getBoundingClientRect().left + tabsEl.scrollLeft - tabsEl.clientLeft;
+  uline.style.transform = `translateX(${x}px)`;
 }
 
 const IN_OFF = { title:.40, shadow:.30, cup:.15, fruit:.55, edge:.75 };
@@ -215,6 +216,7 @@ $("#brand").onclick = e => { e.preventDefault(); $("#house").click(); };
 
 /* ---------- inicio ---------- */
 addEventListener("resize", layout);
+if (window.ResizeObserver) new ResizeObserver(moveUnderline).observe(tabsEl);
 layout();
 slides[0].classList.add("on"); if (!reduce.matches) slides[0].classList.add("arrive");
 applyChrome(0);
