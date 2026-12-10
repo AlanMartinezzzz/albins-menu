@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Albin's · Póster para la puerta</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="promo.css">
+<style>
+ /* A4 vertical: 1240×1754 px, se exporta al doble (300 ppp) */
+ html,body{ width:1240px; height:1754px }
+ .page{ padding:56px 70px 64px; justify-content:space-between }
+ .logo{ width:360px }
+ h1{ font-size:100px; font-weight:700; letter-spacing:-.03em; line-height:.95; text-align:center }
+ .sub{ font-size:40px; font-weight:500; color:var(--ink2); margin-top:16px }
+ .qr-card{ padding:36px 36px 26px; margin-top:34px }
+ .qr-card img{ width:440px; height:440px }
+ .link{ font-size:32px; margin-top:16px }
+ h2{ font-size:44px; font-weight:700; letter-spacing:-.02em; margin:0 0 14px; align-self:flex-start }
+ h2 span{ font-weight:500; color:var(--ink2); font-size:36px; margin-left:10px }
+ .row{ display:flex; justify-content:space-between; width:100% }
+ #allCups .tile{ width:92px } #allChocos .tile{ width:140px }
+ #allCups figcaption{ font-size:21px; margin-top:6px } #allChocos figcaption{ font-size:25px; margin-top:6px }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="sw" viewBox="0 0 100 60"><path fill="currentColor" d="M6 50C4 28 26 6 58 5c19-1 35 6 36 15 1 9-11 12-23 10-15-3-29 3-39 15-6 7-10 13-16 13-6 0-9-3-10-8z"/></symbol>
+  <symbol id="sk" viewBox="0 0 30 100"><rect x="3" y="2" width="24" height="96" rx="12" fill="#E7C893" stroke="#B88A55" stroke-width="2"/><path d="M11 14c2 20-2 40 1 70M19 10c-1 24 3 46 0 76" fill="none" stroke="#B88A55" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="sp" viewBox="0 0 20 20"><path fill="currentColor" d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z"/></symbol>
+  <symbol id="logo" viewBox="0 0 640 300">
+    <use href="#sw" x="40" y="44" width="130" height="78" style="color:#FFC2D1" transform="rotate(-12 105 83)"/>
+    <use href="#sw" x="520" y="40" width="90" height="54" style="color:#D9C3F2" transform="rotate(-70 565 67)"/>
+    <use href="#sw" x="500" y="118" width="120" height="72" style="color:#BFE0F7" transform="translate(1120 0) scale(-1 1)"/>
+    <use href="#sw" x="24" y="216" width="130" height="70" style="color:#BEE8D3" transform="rotate(14 89 251)"/>
+    <use href="#sw" x="470" y="218" width="140" height="76" style="color:#D9C3F2" transform="translate(1080 0) scale(-1 1) rotate(-12 540 256)"/>
+    <use href="#sk" x="452" y="30" width="34" height="112" transform="rotate(24 469 86)"/>
+    <rect x="232" y="38" width="22" height="7" rx="3.5" fill="#FFE59A" transform="rotate(-35 243 41)"/>
+    <rect x="270" y="58" width="22" height="7" rx="3.5" fill="#BEE8D3" transform="rotate(20 281 61)"/>
+    <rect x="196" y="64" width="20" height="7" rx="3.5" fill="#FFC2D1" transform="rotate(60 206 67)"/>
+    <rect x="404" y="70" width="20" height="7" rx="3.5" fill="#BFE0F7" transform="rotate(-50 414 73)"/>
+    <rect x="590" y="248" width="20" height="7" rx="3.5" fill="#FFC2D1" transform="rotate(40 600 251)"/>
+    <rect x="160" y="262" width="20" height="7" rx="3.5" fill="#FFE59A" transform="rotate(-60 170 265)"/>
+    <use href="#sp" x="18" y="170" width="22" height="22" style="color:#FFE59A"/>
+    <use href="#sp" x="404" y="24" width="18" height="18" style="color:#FFC2D1"/>
+    <use href="#sp" x="606" y="150" width="20" height="20" style="color:#D9C3F2"/>
+    <text x="320" y="218" text-anchor="middle" font-family="Fredoka,ui-rounded,'Arial Rounded MT Bold',sans-serif" font-size="156" font-weight="700" letter-spacing="-3" fill="#3A2540">Albin's</text>
+  </symbol>
+</svg>
+<div class="blob" style="width:620px;height:620px;left:-200px;top:-160px;background:var(--rose)"></div>
+<div class="blob" style="width:540px;height:540px;right:-180px;top:120px;background:var(--sky)"></div>
+<div class="blob" style="width:600px;height:500px;left:-160px;top:820px;background:var(--mint)"></div>
+<div class="blob" style="width:600px;height:600px;right:-200px;bottom:-140px;background:var(--lav)"></div>
+<div class="blob" style="width:520px;height:360px;left:360px;bottom:180px;background:var(--butter)"></div>
+<main class="page">
+  <svg class="logo" viewBox="0 0 640 300" role="img" aria-label="Albin's"><use href="#logo"/></svg>
+  <h1>Escanea y mira el menú</h1>
+  <p class="sub">Helados y chocos, hechos al momento.</p>
+  <div class="qr-card">
+    <img src="../qr/qr-menu.svg" alt="Código QR del menú de Albin's">
+    <span class="link">alanmartinezzzz.github.io/albins-menu</span>
+  </div>
+  <h2>Helados <span>desde Q4.00</span></h2>
+  <div class="row" id="allCups"></div>
+  <h2>Chocos <span>desde Q5.00</span></h2>
+  <div class="row" id="allChocos"></div>
+</main>
+<script src="promo.bundle.js"></script>
+</body></html>
