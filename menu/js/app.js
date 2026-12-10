@@ -1,5 +1,6 @@
 import { CONFIG, FLAVORS } from "./config.js";
 import { cupSVG } from "./cup.js";
+import { covered, incomingDecay, titleSize } from "./wipe.js";
 import { toggleTopping, priceOf, money, comboText } from "./pricing.js";
 
 const $ = s => document.querySelector(s);
@@ -79,7 +80,7 @@ function fitTitles(L, W){
     let w;
     if ("letterSpacing" in cvs){ cvs.letterSpacing = (ls*100)+"px"; const m = cvs.measureText(name); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; }
     else { const m = cvs.measureText(name); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight + ls*100*(name.length-1); }
-    const fs = Math.min(L.cap, 100*maxW/Math.max(1,w));
+    const fs = titleSize(w, maxW, L.cap);
     t.style.fontSize = fs+"px"; t.style.letterSpacing = ls+"em";
     t.style.top = (L.titleMid - .53*fs)+"px";
   });
@@ -103,15 +104,6 @@ function moveUnderline(){
   uline.style.transform = `translateX(${t.offsetLeft}px)`;
 }
 
-/* curva del corte (tiempo normalizado, fracción cubierta) */
-const K = [[0,0],[.031,.006],[.134,.012],[.206,.023],[.278,.047],[.34,.07],[.412,.105],[.485,.158],[.546,.246],[.583,.55],[.62,.825],[.69,.9],[.79,.94],[.85,.956],[.93,.975],[1,1]];
-function covered(t){
-  for (let i=0;i<K.length-1;i++){
-    const [t0,c0]=K[i],[t1,c1]=K[i+1];
-    if (t <= t1){ let u=(t-t0)/(t1-t0); u=u*u*(3-2*u); return c0+(c1-c0)*u; }
-  }
-  return 1;
-}
 const IN_OFF = { title:.40, shadow:.30, cup:.15, fruit:.55, edge:.75 };
 
 function go(to, dir){
@@ -131,7 +123,7 @@ function go(to, dir){
     old.style.clipPath = dir > 0 ? `inset(0 ${c*100}% 0 0)` : `inset(0 0 0 ${c*100}%)`;
     const o = -dir * .14 * W * c / sc;
     oldL.forEach(el => el.style.translate = `${o}px 0`);
-    const p = Math.min(1, Math.max(0, (t - .5) / .42)), decay = (1-p)*(1-p);
+    const decay = incomingDecay(t);
     newL.forEach(el => el.style.translate = `${dir * IN_OFF[el.dataset.l] * W * decay / sc}px 0`);
     if (t < 1) requestAnimationFrame(frame);
     else {
