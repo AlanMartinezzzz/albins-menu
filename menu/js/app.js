@@ -1,14 +1,18 @@
 import { CONFIG, FLAVORS, CHOCOS } from "./config.js";
 import { cupSVG, esc } from "./cup.js";
 import { chocoSVG } from "./choco.js";
+import { photoHTML, chocoPhotoHTML } from "./photo.js";
 import { fitCard, offset, activeIndex, snapPos, cover } from "./ring.js";
 import { toggleTopping, priceOf, chocoPrice, money, comboText } from "./pricing.js";
 
 const $ = s => document.querySelector(s);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const root = document.documentElement;
+/* foto real del helado; si no hay de esa combinación, el dibujo con sus toppings */
+const heladoArt = (f, uid, deco, st = {}) => photoHTML(f, st) || cupSVG(f, uid, deco, st);
+const chocoArt = (f, uid, deco, st = {}) => chocoPhotoHTML(f, st) || chocoSVG(f, uid, deco, st);
 /* anillo de la portada: muestra helados o chocos, según el selector */
-const RINGS = { helados: FLAVORS.map(f => [f, cupSVG]), chocos: CHOCOS.map(f => [f, chocoSVG]) };
+const RINGS = { helados: FLAVORS.map(f => [f, heladoArt]), chocos: CHOCOS.map(f => [f, chocoArt]) };
 let RING = RINGS.helados, N = RING.length;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -20,7 +24,7 @@ if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hi
 const fresh = () => ({ choco:false, mani:false, anis:false, hawa:false });
 /* cada sección del menú: sus productos, su barra "¿Cómo lo quieres?", su precio y su dibujo */
 const MENUS = [
-  { grid: $("#grid"), opts: $("#opts"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: cupSVG,
+  { grid: $("#grid"), opts: $("#opts"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: heladoArt,
     toggle: toggleTopping, chips: ["choco", "mani", "anis", "hawa"],
     hint: "El extra es manía o anicillo, y va sobre el chocolate. La Hawaiana va sola.",
     fits: (f, o) => !o.st.hawa || !!f.hawaiana,
@@ -31,7 +35,7 @@ const MENUS = [
       { id:"anis",  label:"Chocolate + anicillo", st:{ choco:true, anis:true } },
       { id:"hawa",  label:"Hawaiana",             st:{ hawa:true }, note:"limón y pepita · Piña y Mango" }
     ] },
-  { grid: $("#chocoGrid"), opts: $("#chocoOpts"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoSVG,
+  { grid: $("#chocoGrid"), opts: $("#chocoOpts"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoArt,
     toggle: (s, k) => ({ ...toggleTopping(s, k), choco: false }), chips: ["mani", "anis"],  // el chocolate ya viene incluido
     hint: "Ya viene bañado en chocolate. Encima puede llevar manía o anicillo.",
     fits: () => true,
@@ -82,8 +86,7 @@ let opener = null, menu = MENUS[0], cur = 0, state = fresh();
 
 function updatePrice(){
   const f = menu.items[cur];
-  // foto real si el sabor la tiene (config.js → photo); si no, el dibujo con sus toppings
-  $("#dArt").innerHTML = f.photo ? `<img src="${esc(f.photo)}" alt="Vaso de helado de ${esc(f.name)}" width="600" height="800">` : menu.art(f, "d", false, state);
+  $("#dArt").innerHTML = menu.art(f, "d", false, state);
   if (!menu.P) return;
   $("#dPrice").textContent = money(menu.price(state, menu.P));
   $("#dCombo").textContent = comboText(f.name, state);
@@ -127,7 +130,8 @@ try {
     $("#nowPrice").textContent = (k === "chocos" ? "" : "Desde ") + money(P.base);
     $("#nowKind").textContent = k === "chocos" ? "Bañado en chocolate" : "Vaso de helado";
     const cta = $("#heroCta"); cta.href = k === "chocos" ? "#chocos" : "#menu"; cta.textContent = k === "chocos" ? "Ver chocos" : "Ver helados";
-    pos = 0; tween = null; active = -1; idleUntil = nextAuto = now() + AUTO;
+    pos = Math.max(0, RING.findIndex(([f]) => f.photo)); tween = null; active = -1;   // abre con una foto real
+    idleUntil = nextAuto = now() + AUTO;
   }
 
   function drawRing(){

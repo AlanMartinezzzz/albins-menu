@@ -35,5 +35,5 @@ test("Hawaiana solo en Piña y Mango", () =>
   assert.deepEqual(FLAVORS.filter(f => f.hawaiana).map(f => f.key), ["pina", "mango"]));
 test("foto real opcional: texto (vacío = dibujo)", () => {
   for (const f of FLAVORS) assert.ok(f.photo === undefined || typeof f.photo === "string", f.key);
-  assert.equal(FLAVORS.find(f => f.key === "mania").photo, "");
+  assert.ok(FLAVORS.every(f => f.photo), "los 11 sabores ya tienen foto");
 });

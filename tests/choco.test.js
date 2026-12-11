@@ -10,8 +10,8 @@ test("chocos: Q5.00 con chocolate; manía o anicillo suman Q0.50", () => {
   assert.equal(money(chocoPrice({ mani: true }, P)), "Q5.50");
   assert.equal(money(chocoPrice({ anis: true }, P)), "Q5.50");
 });
-test("los 6 chocos en orden", () => assert.deepEqual(CHOCOS.map(c => c.name),
-  ["Chocobanano","Chocosandía","Chocopapaya","Chocofresa","Chocopiña","Chocopan"]));
+test("los 7 chocos en orden", () => assert.deepEqual(CHOCOS.map(c => c.name),
+  ["Chocobanano","Chocosandía","Chocopapaya","Chocofresa","Chocopiña","Chocopan","Chococo"]));
 test("dibujo: la fruta no cambia al elegir topping y el topping se ve", () => {
   const f = CHOCOS[0], solo = chocoSVG(f, "a"), mani = chocoSVG(f, "a", false, { mani: true });
   const cut = s => s.slice(0, s.indexOf("<path d=\"M0 0H200"));  // todo lo anterior al chocolate

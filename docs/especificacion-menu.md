@@ -31,6 +31,7 @@ Fresa, Oreo, Vainilla, Coco, Piña, Frutas, Moca, Chocolate, Mango. Colores y de
 ## Diseño y comportamiento (versión 2, 2026-12-10)
 
 - Paleta pastel sobre crema #FFF8F1, texto ciruela #3A2540; títulos en Fredoka, cuerpo con fuente del sistema.
+- Fotos reales recortadas (`menu/img/`) en carrusel, tarjetas y detalle; el dibujo queda para lo que aún no tiene foto.
 - Vaso SVG fiel a la foto: cono transparente, granizado con cristalitos, paleta de madera con el nombre del sabor.
 - Portada con carrusel coverflow (Helados / Chocos), panel que se expande al bajar, cuadrícula de sabores con barra fija "¿Cómo lo quieres?" que cambia los precios, y diálogo nativo por sabor.
 - Solo se animan transform y opacity; todo se pausa fuera de pantalla o con la pestaña oculta.

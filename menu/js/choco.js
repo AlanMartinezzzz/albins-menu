@@ -7,6 +7,7 @@ const SHAPES = {
   papaya: "M100 24Q107 24 110 32L162 206Q100 226 38 206L90 32Q93 24 100 24Z",
   fresa:  "M100 34C114 34 150 98 152 154C154 200 128 222 100 222C72 222 46 200 48 154C50 98 86 34 100 34Z",
   pina:   "M66 44Q100 30 134 44L142 204Q100 220 58 204Z",
+  coco:   "M100 26C134 34 152 90 150 150C148 196 126 220 100 224C74 220 52 196 50 150C48 90 66 34 100 26Z",
   pan:    "M60 56Q60 34 84 34L116 34Q140 34 140 56L142 204Q100 216 58 204Z"
 };
 const COAT = 148;   // hasta dónde llega el chocolate
@@ -36,6 +37,7 @@ function fruitDetail(f, r){
     dots(18, f.c2, COAT + 8, 200, 1.4, 1);
     d += `<path d="${SHAPES.pan}" fill="none" stroke="#B07A3A" stroke-opacity=".6" stroke-width="5"/>`;
   }
+  if (f.shape === "coco") d += `<path d="M52 170C58 204 78 220 100 224C122 220 142 204 148 170" fill="none" stroke="#8A5A33" stroke-width="5"/>`;
   if (f.shape === "banano") d += `<path d="M90 160C88 190 92 214 100 228M110 160C112 190 108 214 100 228" fill="none" stroke="${f.c2}" stroke-opacity=".5" stroke-width="1.2"/>`;
   return d;
 }
