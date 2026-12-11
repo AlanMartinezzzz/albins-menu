@@ -36,6 +36,7 @@ const MENUS = [
       { id:"hawa",  label:"Hawaiana",             st:{ hawa:true }, note:"limón y pepita · Piña y Mango" }
     ] },
   { grid: $("#chocoGrid"), opts: $("#chocoOpts"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoArt,
+    pill: o => o.st.mani || o.st.anis ? `<b>+${money(CONFIG.chocoPrices.extra)}</b>` : "",   // cada choco tiene su precio
     toggle: (s, k) => ({ ...toggleTopping(s, k), choco: false }), chips: ["mani", "anis"],  // el chocolate ya viene incluido
     hint: "Ya viene bañado en chocolate. Encima puede llevar manía o anicillo.",
     fits: () => true,
@@ -49,13 +50,13 @@ const MENUS = [
 MENUS.forEach((m, mi) => {
   m.pick = m.options[0];
   if (m.P) m.opts.innerHTML = `<legend>¿Cómo lo quieres?</legend>` + m.options.map((o, i) => `<label class="opt"><input type="radio" name="como${mi}" value="${i}" ${i ? "" : "checked"}>
-    <span>${o.label}${o.note ? ` <small>${o.note}</small>` : ""}</span><b>${money(m.price({ ...fresh(), ...o.st }, m.P))}</b></label>`).join("");
+    <span>${o.label}${o.note ? ` <small>${o.note}</small>` : ""}</span>${m.pill ? m.pill(o) : `<b>${money(m.price({ ...fresh(), ...o.st }, m.P))}</b>`}</label>`).join("");
   else m.opts.hidden = true;
   m.draw = () => {
     // solo se muestran los productos que admiten la opción elegida
     const st = { ...fresh(), ...m.pick.st };
     m.grid.innerHTML = m.items.map((f, i) => !m.fits(f, m.pick) ? "" : `<li style="--n:${i}"><button class="card" type="button" data-i="${i}" style="--s:${f.s};--k:${f.k}">
-      ${m.P ? `<span class="card-price">${money(m.price(st, m.P))}</span>` : ""}
+      ${m.P ? `<span class="card-price">${money(m.price(st, m.P, f))}</span>` : ""}
       <span class="card-art">${m.art(f, `m${mi}_${i}`, true, st)}</span>
       <span class="card-name">${esc(f.name)}</span>
       <span class="card-sub">${m.pick.label}</span>
@@ -88,7 +89,7 @@ function updatePrice(){
   const f = menu.items[cur];
   $("#dArt").innerHTML = menu.art(f, "d", false, state);
   if (!menu.P) return;
-  $("#dPrice").textContent = money(menu.price(state, menu.P));
+  $("#dPrice").textContent = money(menu.price(state, menu.P, f));
   $("#dCombo").textContent = comboText(f.name, state);
   dlg.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", state[c.dataset.t] ? "true" : "false"));
 }
@@ -145,6 +146,7 @@ try {
       active = i;
       const name = RING[i][0].name, meta = $(".now-meta");
       $("#flavorName").textContent = name;
+      if (key === "chocos") $("#nowPrice").textContent = money(chocoPrice({}, CONFIG.chocoPrices, RING[i][0]));
       $("#flavorLetters").innerHTML = [...name].map((ch, k) => `<span style="--i:${k}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
       meta.classList.remove("swap"); void meta.offsetWidth; meta.classList.add("swap");   // reinicia la animación
       $("#nowCount").textContent = `${String(i + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;

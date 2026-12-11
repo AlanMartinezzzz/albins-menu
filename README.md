@@ -28,7 +28,7 @@ Helados/
 - Negocio: **Albin's** (logo en `menu/index.html`, símbolo `#logo`)
 - Sabores (11): Fresa, Oreo, Vainilla, Coco, Piña, Frutas, Moca, Chocolate, Mango, Mora, Manía
 - Extras: chocolate; encima va manía **o** anicillo. Piña y Mango admiten **Hawaiana** (limón y pepita)
-- Chocos (6): Chocobanano, Chocosandía, Chocopapaya, Chocofresa, Chocopiña, Chocopan — **Q5.00** con chocolate; con manía o anicillo **Q5.50**
+- Chocos (7): Chocobanano **Q3.00**, Chocopan **Q2.00**; Chocosandía, Chocopapaya, Chocofresa, Chocopiña y Chococo **Q5.00** (con chocolate). Manía o anicillo encima: **+Q0.50**
 - Ver todos los dibujos juntos: http://localhost:8080/sabores.html
 - Pendiente: descripción de Manía, tamaños, forma de pedir (`order` en `menu/js/config.js`; vacío = no se muestra) y fotos del anicillo, de la Hawaiana, de Chocosandía y Chocopapaya con chocolate, y de Chocopiña, Chocopan y Chocopapaya con manía (mientras tanto se ven como dibujo). Para poner una foto de sabor: guárdala en `menu/img/` (recortada sin fondo, WebP, 600×800, base del vaso abajo al centro) y escribe su ruta en `photo` del sabor, por ejemplo `photo:"img/fresa.webp"`; se ve en el carrusel, la tarjeta y el detalle
 - Versión publicada (privada hasta que se comparta): https://claude.ai/artifact/GrnMaM5sjVQuqtEV6vJt9g
