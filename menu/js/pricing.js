@@ -31,6 +31,6 @@ export const chocoPrice = (state, prices, f = {}) => (f.price ?? prices.base) + 
 export const money = n => "Q" + n.toFixed(2);
 
 export function comboText(flavorName, state){
-  const extras = [state.choco && "chocolate", state.mani && "manía", state.anis && "anicillo", state.hawa && "hawaiana"].filter(Boolean);
+  const extras = [state.solo && "sin chocolate", state.choco && "chocolate", state.mani && "manía", state.anis && "anicillo", state.hawa && "hawaiana"].filter(Boolean);
   return [flavorName, ...extras].join(" · ");
 }

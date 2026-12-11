@@ -29,7 +29,9 @@ svg.cup{display:block;width:100%;height:auto}
 .photo.duo::before{left:4%;right:2%}
 /* chocos: el palito toca el piso, la sombra es angosta y el producto más contrastado */
 .photo.choco::before{left:36%;right:36%;height:5%;bottom:-1%}
-.photo.choco img{filter:brightness(1.06) contrast(1.06) saturate(1.1) drop-shadow(0 14px 14px rgba(58,37,64,.28))}
+.photo.choco::after{content:none}   /* sin foco blanco: lavaba el chocolate */
+/* sombra cercana que lo asienta y otra amplia y suave, como luz de estudio desde arriba */
+.photo.choco img{filter:contrast(1.04) saturate(1.06) drop-shadow(0 3px 3px rgba(58,37,64,.35)) drop-shadow(0 16px 18px rgba(58,37,64,.22))}
 .photo.duo .ph-cup{width:78%;height:78%;inset:auto auto 7% -6%}
 .photo.duo .ph-dip{width:74%;height:74%;inset:auto -6% 0 auto}
 
@@ -223,7 +225,7 @@ svg.cup{display:block;width:100%;height:auto}
 /* los dibujos que conviven con fotos usan su mismo encuadre, para que los nombres queden alineados */
 #grid .card-art{padding:26px 2% 0}   /* arriba, aire para la etiqueta del precio */
 #grid .card-art svg{aspect-ratio:3/4}
-#chocoGrid .card-art{padding:26px 4% 0}
+#chocoGrid .card-art{padding:22px 0 0}
 #chocoGrid .card-art svg{aspect-ratio:3/4}
 @keyframes float{50%{transform:translateY(-5px) rotate(-1.2deg)}}
 .card:hover .card-art{transform:translateZ(60px) scale(1.04)}

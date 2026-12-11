@@ -21,7 +21,7 @@ if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hi
 /* =========================================================
    1) MENÚ Y DIÁLOGO — lo esencial, va primero
    ========================================================= */
-const fresh = () => ({ choco:false, mani:false, anis:false, hawa:false });
+const fresh = () => ({ choco:false, mani:false, anis:false, hawa:false, solo:false });
 /* cada sección del menú: sus productos, su barra "¿Cómo lo quieres?", su precio y su dibujo */
 const MENUS = [
   { grid: $("#grid"), opts: $("#opts"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: heladoArt,
@@ -37,11 +37,12 @@ const MENUS = [
     ] },
   { grid: $("#chocoGrid"), opts: $("#chocoOpts"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoArt,
     pill: o => o.st.mani || o.st.anis ? `<b>+${money(CONFIG.chocoPrices.extra)}</b>` : "",   // cada choco tiene su precio
-    toggle: (s, k) => ({ ...toggleTopping(s, k), choco: false }), chips: ["mani", "anis"],  // el chocolate ya viene incluido
-    hint: "Ya viene bañado en chocolate. Encima puede llevar manía o anicillo.",
+    toggle: (s, k) => ({ ...toggleTopping(s, k), choco: false, solo: false }), chips: ["mani", "anis"],  // choco: el chocolate se da por incluido salvo "Solo"
+    hint: "Puede ir solo o bañado en chocolate. Encima del chocolate, manía o anicillo.",
     fits: () => true,
     options: [
-      { id:"solo", label:"Con chocolate", st:{} },
+      { id:"solo",  label:"Solo",          st:{ solo:true } },
+      { id:"choco", label:"Con chocolate", st:{} },
       { id:"mani", label:"+ manía",       st:{ mani:true } },
       { id:"anis", label:"+ anicillo",    st:{ anis:true } }
     ] }

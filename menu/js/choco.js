@@ -81,8 +81,8 @@ export function chocoSVG(f, uid, decorative = false, state = {}){
   <g clip-path="url(#${id("f")})">
     <path d="${shape}" fill="${f.c}"/>
     ${det}
-    <path d="${coat}" fill="url(#${id("c")})"/>
-    ${top}
+    ${state.solo ? "" : `<path d="${coat}" fill="url(#${id("c")})"/>
+    ${top}`}
     <rect width="200" height="240" fill="url(#${id("v")})"/>
     <path d="M78 44C70 80 70 112 74 ${COAT - 8}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="6" stroke-linecap="round"/>
     <ellipse cx="118" cy="62" rx="4" ry="9" fill="#fff" opacity=".2"/>

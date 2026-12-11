@@ -32,3 +32,14 @@ test("choco: foto según la versión, dibujo si falta", async () => {
   assert.equal(chocoPhotoHTML(f, { anis: true }), "");
   assert.equal(chocoPhotoHTML({ name: "X" }), "");
 });
+
+test("choco solo: foto sin chocolate, o dibujo sin baño si no hay foto", async () => {
+  const { chocoPhotoHTML } = await import("../menu/js/photo.js");
+  const { chocoSVG } = await import("../menu/js/choco.js");
+  const { CHOCOS } = await import("../menu/js/config.js");
+  const pan = CHOCOS.find(c => c.key === "pan"), fresa = CHOCOS.find(c => c.key === "fresa");
+  assert.match(chocoPhotoHTML(pan, { solo: true }), /choco-pan-solo\.webp.*sin chocolate/);
+  assert.equal(chocoPhotoHTML(fresa, { solo: true }), "");
+  assert.doesNotMatch(chocoSVG(fresa, "x", true, { solo: true }), /M0 0H200/);
+  for (const c of CHOCOS) for (const src of Object.values(c.photos || {})) assert.ok(existsSync(new URL("../menu/" + src, import.meta.url)), src);
+});

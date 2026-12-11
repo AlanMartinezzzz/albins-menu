@@ -16,8 +16,9 @@ export function photoHTML(f, st = {}){
   return `<span class="photo${dip ? " duo" : ""}">${img(f.photo, `Vaso de helado de ${f.name}${dip ? `, ${dip.alt}` : ""}`, "ph-cup")}${dip ? img(dip.src, "", "ph-dip") : ""}</span>`;
 }
 
-/* Choco: foto de la versión elegida (con chocolate o + manía), o "" si falta (anicillo, o sin foto) */
+/* Choco: foto de la versión elegida (solo, con chocolate o + manía), o "" si falta (anicillo, o sin foto) */
 export function chocoPhotoHTML(f, st = {}){
-  const src = st.anis ? "" : st.mani ? f.photos?.mani : f.photos?.choco;
-  return src ? `<span class="photo choco">${img(src, `${f.name} bañado en chocolate${st.mani ? " con manía" : ""}`, "ph-cup")}</span>` : "";
+  const src = st.anis ? "" : st.solo ? f.photos?.solo : st.mani ? f.photos?.mani : f.photos?.choco;
+  const alt = st.solo ? `${f.name} solo, sin chocolate` : `${f.name} bañado en chocolate${st.mani ? " con manía" : ""}`;
+  return src ? `<span class="photo choco">${img(src, alt, "ph-cup")}</span>` : "";
 }

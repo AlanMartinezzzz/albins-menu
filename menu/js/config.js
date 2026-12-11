@@ -60,22 +60,23 @@ export const FLAVORS = [
     photo:"img/mania.webp" }
 ];
 
-/* Chocos: fruta (o pan) en palito, bañada en chocolate.
+/* Chocos: fruta (o pan) en palito, sola o bañada en chocolate.
    shape = forma del dibujo · c/c2 = color de la fruta (claro/oscuro)
    price = precio propio con chocolate (si no, chocoPrices.base)
-   photos = fotos reales por versión (choco = con chocolate, mani = + manía); lo que falte se dibuja */
+   photos = fotos reales por versión (solo = sin chocolate, choco = con chocolate, mani = + manía); lo que falte se dibuja */
 export const CHOCOS = [
   { key:"banano", name:"Chocobanano", price:3.00, shape:"banano", s:"#FFF3C4", k:"#54400F", c:"#FBE7A1", c2:"#E9C65A",
-    photos:{ choco:"img/choco-banano-choco.webp", mani:"img/choco-banano-mani.webp" } },
+    photos:{ solo:"img/choco-banano-solo.webp", choco:"img/choco-banano-choco.webp", mani:"img/choco-banano-mani.webp" } },
   { key:"sandia", name:"Chocosandía", shape:"sandia", s:"#FFD6E0", k:"#5E1A30", c:"#F4707F", c2:"#D9465C",
-    photos:{ mani:"img/choco-sandia-mani.webp" } },
-  { key:"papaya", name:"Chocopapaya", shape:"papaya", s:"#FFE0CC", k:"#663008", c:"#FBA466", c2:"#E87A30" },
+    photos:{ solo:"img/choco-sandia-solo.webp", mani:"img/choco-sandia-mani.webp" } },
+  { key:"papaya", name:"Chocopapaya", shape:"papaya", s:"#FFE0CC", k:"#663008", c:"#FBA466", c2:"#E87A30",
+    photos:{ solo:"img/choco-papaya-solo.webp" } },
   { key:"fresa",  name:"Chocofresa",  shape:"fresa",  s:"#FFDAD1", k:"#621F16", c:"#EC5068", c2:"#C42F4E",
     photos:{ choco:"img/choco-fresa-choco.webp", mani:"img/choco-fresa-mani.webp" } },
   { key:"pina",   name:"Chocopiña",   shape:"pina",   s:"#FFF0B3", k:"#574200", c:"#FFDA57", c2:"#EDB400",
-    photos:{ choco:"img/choco-pina-choco.webp" } },
+    photos:{ solo:"img/choco-pina-solo.webp", choco:"img/choco-pina-choco.webp" } },
   { key:"pan",    name:"Chocopan",    price:2.00,    shape:"pan",    s:"#F1E3D5", k:"#4A2E1C", c:"#EBC285", c2:"#C9934B",
-    photos:{ choco:"img/choco-pan-choco.webp" } },
+    photos:{ solo:"img/choco-pan-solo.webp", choco:"img/choco-pan-choco.webp" } },
   { key:"coco",   name:"Chococo",     shape:"coco",   s:"#E3F0FA", k:"#1F3D57", c:"#FFFFFF", c2:"#E4DCCD",
-    photos:{ choco:"img/choco-coco-choco.webp", mani:"img/choco-coco-mani.webp" } }
+    photos:{ solo:"img/choco-coco-solo.webp", choco:"img/choco-coco-choco.webp", mani:"img/choco-coco-mani.webp" } }
 ];
