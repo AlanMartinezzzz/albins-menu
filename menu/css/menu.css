@@ -27,7 +27,7 @@ svg.cup{display:block;width:100%;height:auto}
 .photo::before{content:"";position:absolute;left:14%;right:14%;bottom:-1.5%;height:8%;border-radius:50%;
   background:radial-gradient(closest-side,rgba(58,37,64,.42),rgba(58,37,64,.16) 55%,transparent)}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;
-  filter:brightness(1.05) contrast(1.04) saturate(1.08) sepia(.05) drop-shadow(0 10px 12px rgba(58,37,64,.18))}
+  filter:drop-shadow(0 10px 12px rgba(58,37,64,.18))}
 /* chocos: el palito toca el piso, la sombra es angosta y el producto más contrastado */
 /* chocos en "flat lay": fotografiados desde arriba, se muestran acostados en diagonal sobre la tarjeta,
    con la sombra que proyecta una luz de estudio desde arriba a la izquierda (no flotando de pie) */
