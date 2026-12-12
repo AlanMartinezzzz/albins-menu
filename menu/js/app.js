@@ -4,6 +4,7 @@ import { chocoSVG } from "./choco.js";
 import { photoHTML, chocoPhotoHTML } from "./photo.js";
 import { fitCard, offset, activeIndex, snapPos, cover } from "./ring.js";
 import { pick, priceOf, chocoPrice, money, comboText, waLink } from "./pricing.js";
+import { total, clean, swap, orderText } from "./cart.js";
 import { norm, soldOut, sheetCsv } from "./stock.js";
 
 const $ = s => document.querySelector(s);
@@ -20,8 +21,8 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hidden = false; }
 if (CONFIG.whatsapp){
   $("#waNum").textContent = CONFIG.whatsapp;
-  $("#waHero").href = $("#waBar").href = waLink(CONFIG.whatsapp, "¡Hola! Quiero hacer un pedido.");
-  $("#waHero").hidden = $("#waBar").hidden = false;
+  $("#waHero").href = waLink(CONFIG.whatsapp, "¡Hola! Quiero hacer un pedido.");
+  $("#waHero").hidden = $("#cartOpen").hidden = false;
 }
 
 /* las listas fuera de pantalla solo tienen un alto aproximado (content-visibility): al saltar a una sección se miden antes, para caer justo en ella */
@@ -41,10 +42,11 @@ const MENUS = [
     hint: f => f.extra === 0 ? "Todos al mismo precio" : `Manía o anicillo: +${money(f.extra ?? CONFIG.chocoPrices.extra)}` }
 ];
 
+/* lazy: las fotos de las tarjetas se descargan al acercarse; las de la portada van primero */
 MENUS.forEach((m, mi) => {
   m.grid.innerHTML = m.items.map((f, i) => `<li style="--n:${i % 4}"><button class="card" type="button" data-i="${i}" style="--s:${f.s};--k:${f.k}">
       <span class="card-price">${money(m.price(m.st, m.P, f))}</span>
-      <span class="card-art">${m.art(f, `m${mi}_${i}`, true, m.st)}</span>
+      <span class="card-art">${m.art(f, `m${mi}_${i}`, true, m.st).replace("<img ", '<img loading="lazy" ')}</span>
       <span class="card-name">${esc(f.name)}</span>
       ${f.hawaiana ? '<span class="card-sub">También hawaiana</span>' : ""}
     </button></li>`).join("");
@@ -79,11 +81,11 @@ async function loadStock(){
     const order = [...li.filter(l => !no(l)), ...li.filter(no)];
     if (order.some((l, i) => l !== m.grid.children[i])) m.grid.append(...order);
   });
-  updateOrder(); onStock();
+  updateOrder(); renderCart(); onStock();
 }
 
 const dlg = $("#dlg");
-let opener = null, menu = MENUS[0], cur = 0, state = pick("choco");
+let editing = null, opener = null, menu = MENUS[0], cur = 0, state = pick("choco");
 
 /* lo que llueve al elegir: colores y proporción (alto/ancho) de cada pedacito */
 const RAIN = {
@@ -98,7 +100,7 @@ const rain = key => `<span class="rain" aria-hidden="true">${Array.from({ length
 /* sin producto no se puede pedir */
 function updateOrder(){
   const no = isOut(menu.items[cur]);
-  $("#dOut").hidden = !no; $("#dWa").hidden = no || !CONFIG.whatsapp;
+  $("#dOut").hidden = !no; $("#dAdd").hidden = no || !CONFIG.whatsapp;
   $("#dArt").classList.toggle("out", no);
 }
 function updatePrice(){
@@ -108,25 +110,97 @@ function updatePrice(){
   $("#dPrice").textContent = money(menu.price(state, menu.P, f));
   $("#dCombo").textContent = comboText(f.name, state);
   updateOrder();
-  if (CONFIG.whatsapp) $("#dWa").href = waLink(CONFIG.whatsapp, `¡Hola! Quiero pedir: ${comboText(f.name, state)} (${$("#dPrice").textContent})`);
   dlg.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.t === state.key));
 }
-function openItem(m, i, from){
+function openItem(m, i, from, key = "choco", edit = null){
   const f = m.items[i];
-  menu = m; cur = i; opener = from; state = pick("choco");
+  menu = m; cur = i; opener = from; state = pick(key); editing = edit;
+  $("#dAdd").textContent = edit ? "Guardar cambio" : "Agregar a mi pedido";
   dlg.querySelectorAll(".chip").forEach(c => c.hidden = c.dataset.t === "hawa" && !f.hawaiana);
   $("#dHint").textContent = m.hint(f);
   dlg.style.setProperty("--s", f.s);
   $("#dName").textContent = f.name;
   $("#dCopy").textContent = f.copy || ""; $("#dCopy").hidden = !f.copy;
   updatePrice();
-  dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+  show(dlg);
 }
+const show = d => d.showModal ? d.showModal() : d.setAttribute("open", ""), hide = d => d.close ? d.close() : d.removeAttribute("open");
 dlg.addEventListener("click", e => {
-  if (e.target === dlg || e.target.closest("[data-close]")) dlg.close ? dlg.close() : dlg.removeAttribute("open");
+  if (e.target === dlg || e.target.closest("[data-close]")) hide(dlg);
   const c = e.target.closest(".chip"); if (c){ state = pick(c.dataset.t); updatePrice(); }
 });
 dlg.addEventListener("close", () => opener && opener.focus());
+
+/* ---------- pedido ---------- */
+/* "sección:producto:opción" → cantidad. Dura mientras la pestaña esté abierta: ir a WhatsApp y volver no lo borra */
+const cartDlg = $("#cart"), form = $("#cartForm");
+let cart = {};
+try { cart = clean(JSON.parse(sessionStorage.getItem("pedido"))); } catch {}
+const cartLines = () => Object.entries(cart).flatMap(([id, qty]) => {
+  const [mi, key, opt] = id.split(":"), m = MENUS[mi], f = m?.items.find(x => x.key === key), st = pick(opt);
+  return f && (opt !== "hawa" || f.hawaiana) ? [{ id, qty, f, m, st, text: comboText(f.name, st), price: m.price(st, m.P, f), out: isOut(f) }] : [];
+});
+function renderCart(){
+  const lines = cartLines(), ok = lines.filter(l => !l.out), n = ok.reduce((s, l) => s + l.qty, 0);
+  $("#cartN").textContent = n; $("#cartN").hidden = !n;
+  $("#cartEmpty").hidden = lines.length > 0; $("#cartFull").hidden = !lines.length;
+  $("#lines").innerHTML = lines.map((l, i) => `<li class="${l.out ? "out" : ""}" data-id="${l.id}">
+      <span class="line-art" style="--s:${l.f.s}" aria-hidden="true">${l.m.art(l.f, `c${i}`, false, l.st)}</span>
+      <span class="line-name">${esc(l.f.name)}<small>${esc(l.text.slice(l.f.name.length + 3))}</small><small>${l.out ? NO : money(l.qty * l.price)}</small></span>
+      <span class="qty"><button type="button" data-d="-1" aria-label="Quitar un ${esc(l.text)}"${l.qty < 2 ? " disabled" : ""}>−</button><b>${l.qty}</b><button type="button" data-d="1" aria-label="Agregar otro ${esc(l.text)}"${l.out ? " disabled" : ""}>+</button></span>
+      <span class="line-do">${l.out ? "" : `<button class="edit" type="button" aria-label="Editar ${esc(l.text)}">Editar</button>`}<button class="del" type="button" aria-label="Eliminar ${esc(l.text)}">Eliminar</button></span>
+    </li>`).join("");
+  $("#cartTotal").textContent = money(total(ok));
+  $("#cartSend").disabled = !ok.length;
+}
+function addToCart(id, d){
+  cart[id] = (cart[id] || 0) + d;
+  saveCart();
+}
+function saveCart(){
+  try { sessionStorage.setItem("pedido", JSON.stringify(cart)); } catch {}
+  renderCart();
+}
+let toastT;
+$("#dAdd").addEventListener("click", () => {
+  const f = menu.items[cur], id = `${MENUS.indexOf(menu)}:${f.key}:${state.key}`;
+  if (editing){
+    cart = swap(cart, editing, id); saveCart();
+    opener = $(`#lines [data-id="${id}"] .edit`);   // la lista se volvió a dibujar: el foco vuelve al producto editado
+    return hide(dlg);
+  }
+  addToCart(id, 1);
+  hide(dlg);
+  const t = $("#toast"); t.textContent = `Agregado: ${comboText(f.name, state)}`; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600);
+  if (!reduce.matches) $("#cartN").animate?.([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 350, easing: "ease-out" });
+});
+$("#cartOpen").addEventListener("click", () => { $("#toast").classList.remove("on"); show(cartDlg); $("#cartTitle").focus(); });
+cartDlg.addEventListener("click", e => {
+  if (e.target === cartDlg || e.target.closest("[data-close]")) return hide(cartDlg);
+  const ed = e.target.closest(".edit");
+  if (ed){
+    const { id } = ed.closest("li").dataset, [mi, key, opt] = id.split(":"), m = MENUS[mi];
+    return openItem(m, m.items.findIndex(x => x.key === key), ed, opt, id);
+  }
+  const del = e.target.closest(".del");
+  if (del){ delete cart[del.closest("li").dataset.id]; saveCart(); return $("#cartTitle").focus(); }
+  const b = e.target.closest("[data-d]"); if (!b) return;
+  const { id } = b.closest("li").dataset, { d } = b.dataset;
+  addToCart(id, +d);
+  // la lista se vuelve a dibujar: el foco regresa al mismo botón, o al "+" si el "−" ya llegó a 1 (solo "Eliminar" quita el producto)
+  ($(`#lines [data-id="${id}"] [data-d="${d}"]:enabled`) || $(`#lines [data-id="${id}"] [data-d]:enabled`) || $("#cartTitle")).focus();
+});
+$("#cartClear").addEventListener("click", () => { cart = {}; saveCart(); $("#cartTitle").focus(); });
+form.addEventListener("change", () => $("#cartNote").textContent = [
+  form.place.value.startsWith("Otro") && "Escríbenos el lugar en el chat.",
+  form.how.value === "A domicilio" ? "Te confirmamos por WhatsApp si llegamos hasta ahí." : form.how.value && "Te decimos por WhatsApp dónde recogerlo."
+].filter(Boolean).join(" "));
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  window.open(waLink(CONFIG.whatsapp, orderText(cartLines().filter(l => !l.out), form.how.value, form.place.value)), "_blank", "noopener");
+});
+renderCart();
 
 /* =========================================================
    2) MOVIMIENTO — si algo falla aquí, el menú sigue usable

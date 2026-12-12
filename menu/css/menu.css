@@ -265,19 +265,54 @@ body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:pause
 /* barra fija: lleva a cada sección sin tener que saber que hay que bajar */
 .bar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:flex;gap:2px;width:min(calc(100% - 16px),460px);
   padding:5px;border-radius:26px;background:#fff;box-shadow:0 14px 34px -10px rgba(58,37,64,.5)}
-.bar a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:21px;color:var(--ink);text-decoration:none;
+.bar a,.bar button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:21px;color:var(--ink);text-decoration:none;
   font:600 min(14px,3.7vw)/1.1 var(--ft);white-space:nowrap;transition:background-color .2s}
-.bar a[hidden]{display:none}
+.bar button{position:relative;border:0;cursor:pointer}
+.bar [hidden]{display:none}
 .bar a:active{background:var(--rose)}
-@media (hover:hover){.bar a:not(.bar-wa):hover{background:var(--rose)}}
+@media (hover:hover){.bar a:hover{background:var(--rose)}}
 .bar svg,.hero-go .cta svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* pantallas bajas: sin la fila de sabores (quedan las flechas) el vaso no tapa el precio */
 @media (max-height:680px){.ring-list{display:none}.hero{gap:12px}}
 @media (max-width:340px){.hero-go .cta{padding:0 16px}.hero-go .wa{padding:0 14px 0 12px}}
-.bar .bar-wa{background:#25D366}
-.bar-wa svg{fill:currentColor;stroke:none}
+.bar .bar-cart{background:var(--ink);color:var(--cream)}
+.bar-cart b{position:absolute;top:2px;left:calc(50% + 6px);min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#FFD447;color:var(--ink);font:700 14px/22px var(--ft)}
 .hero-go .cta svg{width:20px;height:20px;margin-left:8px}
-.dlg .wa{width:100%;margin-top:14px}
+.dlg .wa,.dlg .add{width:100%;margin-top:14px;border:0;cursor:pointer}
+.add[hidden]{display:none}
+
+/* ---------- pedido ---------- */
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:10;width:max-content;max-width:calc(100% - 24px);margin:0;padding:12px 20px;border-radius:999px;
+  background:var(--ink);color:var(--cream);font:600 16px/1.2 var(--ft);opacity:0;transform:translate(-50%,10px);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dlg.cart{width:min(480px,calc(100vw - 24px))}
+.dlg.cart[open]{grid-template-columns:minmax(0,1fr)}
+.cart h2{font-size:34px;padding-right:44px;outline:0}
+.cart .cart-empty{margin:14px 0 0;font:500 18px/1.35 var(--ft);color:var(--ink2)}
+.lines{list-style:none;margin:14px 0 0;padding:0}
+.lines li{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:8px 0 0}
+.line-art{flex:none;display:grid;place-items:center;width:52px;height:60px;border-radius:14px;background:var(--s);overflow:hidden}
+.line-art svg,.line-art .photo{width:auto;height:52px}
+.line-name{flex:1;min-width:0;font:600 17px/1.2 var(--ft)}
+.line-name small{display:block;margin-top:2px;font-size:16px;font-weight:500;color:var(--ink2)}
+.line-do{flex:0 0 100%;display:flex;gap:8px;padding-left:64px}
+.line-do button{min-height:44px;padding:0 10px 0 0;border:0;background:none;color:var(--ink);font:600 16px var(--ft);text-decoration:underline;cursor:pointer}
+.qty{flex:none;display:flex;align-items:center}
+.qty b{min-width:26px;text-align:center;font:600 18px var(--ft)}
+.qty button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);font:600 22px/1 var(--ft);cursor:pointer}
+.qty button:disabled,.cart .wa:disabled{opacity:.4;cursor:default}
+.how{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;border:0}
+.how legend{padding:0;font:600 18px var(--ft)}
+.how legend{margin-bottom:8px}
+.how label{position:relative;flex:1 1 auto}
+.how input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.how span{display:grid;place-items:center;min-height:48px;padding:0 12px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:600 16px/1.1 var(--ft);text-align:center}
+.how input:checked + span{background:var(--ink);color:var(--cream)}
+.how input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
+/* teléfonos angostos: sin la foto, el nombre no choca con los botones */
+@media (max-width:380px){.line-art{display:none}.line-do{padding-left:0}}
+.cart .cart-note{margin:14px 0 0;font:500 16px/1.3 var(--ft);color:var(--ink2)}
+.clear{display:block;min-height:44px;margin:8px auto -10px;padding:0 16px;border:0;background:none;color:var(--ink2);font:600 16px var(--ft);text-decoration:underline;cursor:pointer}
 
 /* ---------- cierre ---------- */
 .end{padding:72px 20px calc(110px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(180deg,var(--cream),var(--lav))}
@@ -294,7 +329,7 @@ body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:pause
   .menu.live::before,.menu.live::after,.dlg-art.dip::before,.dlg-art .photo{animation:none}
   .grid li.wait{opacity:1}
   .lg{animation:none!important}
-  .card,.cta,.wa,.arrow,.opt,.ring-chip,.ring-card .photo{transition:none}
+  .toast,.card,.cta,.wa,.arrow,.opt,.ring-chip,.ring-card .photo{transition:none}
   .ring-card.on svg,.ring-card.on .photo,.letters span,.now-meta.swap{animation:none}
   .grid li,.card .card-art svg,.card .card-art img{animation:none}
   .card,.card-art{transform:none!important}
