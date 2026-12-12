@@ -24,9 +24,9 @@ if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hi
 /* cada sección del menú: en la carta todo se ve solo; al tocarlo abre con chocolate y ahí se elige la opción */
 const MENUS = [
   { grid: $("#grid"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: heladoArt, st: {},
-    hint: `Solo cuesta ${money(CONFIG.prices.base)}. Manía o anicillo van sobre el chocolate.` },
+    hint: () => `Solo cuesta ${money(CONFIG.prices.base)}. Manía o anicillo van sobre el chocolate.` },
   { grid: $("#chocoGrid"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoArt, st: { solo: true },
-    hint: `Manía o anicillo van sobre el chocolate: +${money(CONFIG.chocoPrices.extra)}.` }
+    hint: f => f.extra === 0 ? "Cuesta lo mismo con chocolate, manía o anicillo." : `Manía o anicillo van sobre el chocolate: +${money(f.extra ?? CONFIG.chocoPrices.extra)}.` }
 ];
 
 MENUS.forEach((m, mi) => {
@@ -65,7 +65,7 @@ function openItem(m, i, from){
   const f = m.items[i];
   menu = m; cur = i; opener = from; state = pick("choco");
   dlg.querySelectorAll(".chip").forEach(c => c.hidden = c.dataset.t === "hawa" && !f.hawaiana);
-  $("#dHint").textContent = m.hint;
+  $("#dHint").textContent = m.hint(f);
   dlg.style.setProperty("--s", f.s);
   $("#dName").textContent = f.name;
   $("#dNote").textContent = f.note || ""; $("#dNote").hidden = !f.note;

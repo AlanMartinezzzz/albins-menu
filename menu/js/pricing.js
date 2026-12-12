@@ -11,8 +11,8 @@ export function priceOf(state, prices){
   return prices.base;
 }
 
-/* choco: su precio propio (si lo tiene) o el general, + el extra de manía o anicillo */
-export const chocoPrice = (state, prices, f = {}) => (f.price ?? prices.base) + (state.mani || state.anis ? prices.extra : 0);
+/* choco: su precio propio (si lo tiene) o el general, + el extra (propio o general) de manía o anicillo */
+export const chocoPrice = (state, prices, f = {}) => (f.price ?? prices.base) + (state.mani || state.anis ? f.extra ?? prices.extra : 0);
 
 export const money = n => "Q" + n.toFixed(2);
 

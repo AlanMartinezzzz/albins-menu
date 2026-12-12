@@ -63,10 +63,10 @@ export const FLAVORS = [
 
 /* Chocos: fruta (o pan) en palito, sola o bañada en chocolate.
    shape = forma del dibujo · c/c2 = color de la fruta (claro/oscuro)
-   price = precio propio con chocolate (si no, chocoPrices.base)
+   price = precio propio con chocolate (si no, chocoPrices.base) · extra = lo que suma manía o anicillo (si no, chocoPrices.extra)
    photos = imágenes de referencia hechas con IA, por versión (solo = sin chocolate, choco = con chocolate, mani = + manía, anis = + anicillo); lo que falte se dibuja */
 export const CHOCOS = [
-  { key:"banano", name:"Chocobanano", price:3.00, shape:"banano", s:"#FFF3C4", k:"#54400F", c:"#FBE7A1", c2:"#E9C65A",
+  { key:"banano", name:"Chocobanano", price:3.00, extra:0, shape:"banano", s:"#FFF3C4", k:"#54400F", c:"#FBE7A1", c2:"#E9C65A",
     photos:{ solo:"img/choco-banano-solo.webp", choco:"img/choco-banano-choco.webp", mani:"img/choco-banano-mani.webp", anis:"img/choco-banano-anis.webp" } },
   { key:"sandia", name:"Chocosandía", shape:"sandia", s:"#FFD6E0", k:"#5E1A30", c:"#F4707F", c2:"#D9465C",
     photos:{ solo:"img/choco-sandia-solo.webp", choco:"img/choco-sandia-choco.webp", mani:"img/choco-sandia-mani.webp", anis:"img/choco-sandia-anis.webp" } },

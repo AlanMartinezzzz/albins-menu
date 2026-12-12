@@ -14,6 +14,8 @@ test("chocos con precio propio: Chocopan Q2, Chocobanano Q3, el resto Q5", () =>
   const by = Object.fromEntries(CHOCOS.map(c => [c.name, money(chocoPrice({}, P, c))]));
   assert.equal(by.Chocopan, "Q2.00"); assert.equal(by.Chocobanano, "Q3.00"); assert.equal(by.Chococo, "Q5.00");
   assert.equal(money(chocoPrice({ mani: true }, P, CHOCOS.find(c => c.key === "pan"))), "Q2.50");
+  for (const st of [{ solo: true }, { mani: true }, { anis: true }])
+    assert.equal(money(chocoPrice(st, P, CHOCOS.find(c => c.key === "banano"))), "Q3.00", "Chocobanano vale igual en todo");
 });
 test("los 7 chocos en orden", () => assert.deepEqual(CHOCOS.map(c => c.name),
   ["Chocobanano","Chocosandía","Chocopapaya","Chocofresa","Chocopiña","Chocopan","Chococo"]));
