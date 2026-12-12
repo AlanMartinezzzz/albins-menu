@@ -30,7 +30,7 @@ Helados/
 - Extras: chocolate; encima va manía **o** anicillo. Piña y Mango admiten **Hawaiana** (limón y pepita)
 - Chocos (7): Chocobanano **Q3.00**, Chocopan **Q2.00**; Chocosandía, Chocopapaya, Chocofresa, Chocopiña y Chococo **Q5.00**, solos o con chocolate (mismo precio). Manía o anicillo encima: **+Q0.50**
 - Ver todos los dibujos juntos: http://localhost:8080/sabores.html
-- Pendiente: descripción de Manía, tamaños, forma de pedir (`order` en `menu/js/config.js`; vacío = no se muestra) y fotos del vaso con anicillo y de la Hawaiana (mientras tanto se ven como dibujo). Los 7 chocos usan imágenes de referencia hechas con IA (`menu/img/choco-<fruta>-<solo|choco|mani|anis>.webp`). Para poner una foto de sabor: guárdala en `menu/img/` (recortada sin fondo, WebP, 600×800, base del vaso abajo al centro) y escribe su ruta en `photo` del sabor, por ejemplo `photo:"img/fresa.webp"`; se ve en el carrusel, la tarjeta y el detalle
+- Pendiente: descripción de Manía, tamaños, forma de pedir (`order` en `menu/js/config.js`; vacío = no se muestra). Los 7 chocos, el helado con chocolate, manía o anicillo y la Hawaiana usan imágenes de referencia hechas con IA (`menu/img/choco-<fruta>-<solo|choco|mani|anis>.webp`, `con-<chocolate|mania|anicillo>.webp`, `pina-hawaiana.webp`, `mango-hawaiana.webp`). Para poner una foto de sabor: guárdala en `menu/img/` (recortada sin fondo, WebP, 600×800, base del vaso abajo al centro) y escribe su ruta en `photo` del sabor, por ejemplo `photo:"img/fresa.webp"`; se ve en el carrusel, la tarjeta y el detalle
 - Versión publicada (privada hasta que se comparta): https://claude.ai/artifact/GrnMaM5sjVQuqtEV6vJt9g
 
 ## Ver el menú en tu computadora
@@ -49,8 +49,8 @@ Pruebas: `npm test`
 
 1. **Portada**: carrusel coverflow con selector Helados / Chocos (11 vasos o 7 chocos): avanza solo, se arrastra, muestra precio, contador "03 / 11", barra de progreso y la lista completa para saltar a cualquiera; tocar la tarjeta del centro abre su detalle, una vuelta cada 30 s. Se gira con flechas o arrastrando con el dedo. El texto "Elige tu sabor" se desliza al bajar.
 2. **Panel**: al bajar, una tarjeta del color del sabor activo crece hasta llenar la pantalla, con partículas de hielo y confeti.
-3. **Menú**: cuadrícula con los 11 sabores (2 columnas en celular, 3 en tableta, 4 en computadora). Arriba, la barra fija **"¿Cómo lo quieres?"** (Solo, Con chocolate, Chocolate + manía, Chocolate + anicillo, Hawaiana) cambia el precio de todas las tarjetas; con Hawaiana solo se muestran Piña y Mango. Las tarjetas quedan centradas. El dibujo del vaso muestra lo elegido (cúpula de chocolate, manía, anicillo o limón con pepita). Cada tarjeta abre su diálogo con esa opción ya marcada (Escape o ✕ para cerrar).
-4. **Chocos**: misma cuadrícula y barra "¿Cómo lo quieres?" (Con chocolate, + manía, + anicillo); el dibujo muestra el topping elegido. La portada tiene botones "Ver helados" y "Ver chocos".
+3. **Menú**: cuadrícula con los 11 sabores (2 columnas en celular, 3 en tableta, 4 en computadora), centrada. Cada vaso se ve solo con su precio; al tocarlo abre con chocolate y las opciones Chocolate, Manía, Anicillo (y Hawaiana en Piña y Mango), que cambian la imagen y el precio (Escape o ✕ para cerrar).
+4. **Chocos**: misma cuadrícula y forma de elegir: cada choco se ve solo y, al tocarlo, abre con chocolate y tres opciones (Chocolate, Manía, Anicillo) que cambian la imagen y el precio. La portada tiene botones "Ver helados" y "Ver chocos".
 5. **Cierre**: cómo pedir (cuando se llene), logo, sello circular y "Volver arriba".
 
 Con "reducir movimiento" activado no hay giro automático ni partículas, y todo se maneja con flechas. Si la parte animada falla, el menú y los diálogos siguen funcionando.

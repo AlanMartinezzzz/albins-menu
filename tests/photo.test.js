@@ -6,17 +6,18 @@ import { FLAVORS } from "../menu/js/config.js";
 
 const mora = FLAVORS.find(f => f.key === "mora");
 test("cada foto configurada existe en menu/", () => {
-  for (const src of [...FLAVORS.map(f => f.photo).filter(Boolean), DIPS.choco.src, DIPS.mani.src])
+  for (const src of [...FLAVORS.map(f => f.photo).filter(Boolean), ...FLAVORS.map(f => f.photoHawa).filter(Boolean), ...Object.values(DIPS).map(d => d.src)])
     assert.ok(existsSync(new URL(`../menu/${src}`, import.meta.url)), src);
 });
 test("la foto lleva alt descriptivo y cambia con el baño", () => {
   assert.match(photoHTML(mora), /img\/mora\.webp" alt="Vaso de helado de Mora"/);
   assert.match(photoHTML(mora, { choco: true }), /con-chocolate\.webp/);
-  assert.match(photoHTML(mora, { choco: true, mani: true }), /con-mania\.webp/);
+  assert.match(photoHTML(mora, { choco: true, mani: true }), /^<span class="photo"><img src="img\/con-mania\.webp" alt="Helado de Mora bañado en chocolate con manía"[^>]*><\/span>$/);
 });
 test("sin foto de esa combinación se usa el dibujo", () => {
   assert.equal(photoHTML({ ...mora, photo: undefined }), "");
-  assert.equal(photoHTML(mora, { choco: true, anis: true }), "");
+  assert.match(photoHTML(mora, { choco: true, anis: true }), /con-anicillo\.webp/);
+  for (const f of FLAVORS.filter(f => f.hawaiana)) assert.match(photoHTML(f, { hawa: true }), /-hawaiana\.webp.*limón y pepita/);
   assert.equal(photoHTML(mora, { hawa: true }), "");
 });
 test("escapa nombre y ruta", () => {

@@ -3,7 +3,7 @@ import { cupSVG, esc } from "./cup.js";
 import { chocoSVG } from "./choco.js";
 import { photoHTML, chocoPhotoHTML } from "./photo.js";
 import { fitCard, offset, activeIndex, snapPos, cover } from "./ring.js";
-import { toggleTopping, priceOf, chocoPrice, money, comboText } from "./pricing.js";
+import { pick, priceOf, chocoPrice, money, comboText } from "./pricing.js";
 
 const $ = s => document.querySelector(s);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -12,7 +12,7 @@ const root = document.documentElement;
 const heladoArt = (f, uid, deco, st = {}) => photoHTML(f, st) || cupSVG(f, uid, deco, st);
 const chocoArt = (f, uid, deco, st = {}) => chocoPhotoHTML(f, st) || chocoSVG(f, uid, deco, st);
 /* anillo de la portada: muestra helados o chocos, según el selector */
-const RINGS = { helados: FLAVORS.map(f => [f, heladoArt]), chocos: CHOCOS.map(f => [f, chocoArt]) };
+const RINGS = { helados: FLAVORS.map(f => [f, heladoArt]), chocos: CHOCOS.map(f => [f, (f, uid, deco) => chocoArt(f, uid, deco, { solo: true })]) };
 let RING = RINGS.helados, N = RING.length;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -21,52 +21,21 @@ if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hi
 /* =========================================================
    1) MENÚ Y DIÁLOGO — lo esencial, va primero
    ========================================================= */
-const fresh = () => ({ choco:false, mani:false, anis:false, hawa:false, solo:false });
-/* cada sección del menú: sus productos, su barra "¿Cómo lo quieres?", su precio y su dibujo */
+/* cada sección del menú: en la carta todo se ve solo; al tocarlo abre con chocolate y ahí se elige la opción */
 const MENUS = [
-  { grid: $("#grid"), opts: $("#opts"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: heladoArt,
-    toggle: toggleTopping, chips: ["choco", "mani", "anis", "hawa"],
-    hint: "El extra es manía o anicillo, y va sobre el chocolate. La Hawaiana va sola.",
-    fits: (f, o) => !o.st.hawa || !!f.hawaiana,
-    options: [
-      { id:"solo",  label:"Solo",                 st:{} },
-      { id:"choco", label:"Con chocolate",        st:{ choco:true } },
-      { id:"mani",  label:"Chocolate + manía",    st:{ choco:true, mani:true } },
-      { id:"anis",  label:"Chocolate + anicillo", st:{ choco:true, anis:true } },
-      { id:"hawa",  label:"Hawaiana",             st:{ hawa:true }, note:"limón y pepita · Piña y Mango" }
-    ] },
-  { grid: $("#chocoGrid"), opts: $("#chocoOpts"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoArt,
-    pill: o => o.st.mani || o.st.anis ? `<b>+${money(CONFIG.chocoPrices.extra)}</b>` : "",   // cada choco tiene su precio
-    toggle: (s, k) => ({ ...toggleTopping(s, k), choco: false, solo: false }), chips: ["mani", "anis"],  // choco: el chocolate se da por incluido salvo "Solo"
-    hint: "Puede ir solo o bañado en chocolate. Encima del chocolate, manía o anicillo.",
-    fits: () => true,
-    options: [
-      { id:"solo",  label:"Solo",          st:{ solo:true } },
-      { id:"choco", label:"Con chocolate", st:{} },
-      { id:"mani", label:"+ manía",       st:{ mani:true } },
-      { id:"anis", label:"+ anicillo",    st:{ anis:true } }
-    ] }
+  { grid: $("#grid"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: heladoArt, st: {},
+    hint: `Solo cuesta ${money(CONFIG.prices.base)}. Manía o anicillo van sobre el chocolate.` },
+  { grid: $("#chocoGrid"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoArt, st: { solo: true },
+    hint: `Manía o anicillo van sobre el chocolate: +${money(CONFIG.chocoPrices.extra)}.` }
 ];
 
 MENUS.forEach((m, mi) => {
-  m.pick = m.options[0];
-  if (m.P) m.opts.innerHTML = `<legend>¿Cómo lo quieres?</legend>` + m.options.map((o, i) => `<label class="opt"><input type="radio" name="como${mi}" value="${i}" ${i ? "" : "checked"}>
-    <span>${o.label}${o.note ? ` <small>${o.note}</small>` : ""}</span>${m.pill ? m.pill(o) : `<b>${money(m.price({ ...fresh(), ...o.st }, m.P))}</b>`}</label>`).join("");
-  else m.opts.hidden = true;
-  m.draw = () => {
-    // solo se muestran los productos que admiten la opción elegida
-    const st = { ...fresh(), ...m.pick.st };
-    m.grid.innerHTML = m.items.map((f, i) => !m.fits(f, m.pick) ? "" : `<li style="--n:${i}"><button class="card" type="button" data-i="${i}" style="--s:${f.s};--k:${f.k}">
-      ${m.P ? `<span class="card-price">${money(m.price(st, m.P, f))}</span>` : ""}
-      <span class="card-art">${m.art(f, `m${mi}_${i}`, true, st)}</span>
+  m.grid.innerHTML = m.items.map((f, i) => `<li style="--n:${i}"><button class="card" type="button" data-i="${i}" style="--s:${f.s};--k:${f.k}">
+      <span class="card-price">${money(m.price(m.st, m.P, f))}</span>
+      <span class="card-art">${m.art(f, `m${mi}_${i}`, true, m.st)}</span>
       <span class="card-name">${esc(f.name)}</span>
-      <span class="card-sub">${m.pick.label}</span>
+      <span class="card-sub">${f.hawaiana ? "Chocolate, manía, anicillo o hawaiana" : "Chocolate, manía o anicillo"}</span>
     </button></li>`).join("");
-  };
-  m.opts.addEventListener("change", e => {
-    m.pick = m.options[+e.target.value]; m.draw();
-    e.target.closest(".opt").scrollIntoView({ block: "nearest", inline: "center", behavior: reduce.matches ? "auto" : "smooth" });
-  });
   // inclinación 3D hacia el cursor o el dedo
   m.grid.addEventListener("pointermove", e => {
     const c = e.target.closest(".card"); if (!c || reduce.matches) return;
@@ -80,26 +49,23 @@ MENUS.forEach((m, mi) => {
     c.classList.remove("tilt"); c.style.removeProperty("--rx"); c.style.removeProperty("--ry");
   });
   m.grid.addEventListener("click", e => { const b = e.target.closest(".card"); if (b) openItem(m, +b.dataset.i, b); });
-  m.draw();
 });
 
 const dlg = $("#dlg");
-let opener = null, menu = MENUS[0], cur = 0, state = fresh();
+let opener = null, menu = MENUS[0], cur = 0, state = pick("choco");
 
 function updatePrice(){
   const f = menu.items[cur];
   $("#dArt").innerHTML = menu.art(f, "d", false, state);
-  if (!menu.P) return;
   $("#dPrice").textContent = money(menu.price(state, menu.P, f));
   $("#dCombo").textContent = comboText(f.name, state);
-  dlg.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", state[c.dataset.t] ? "true" : "false"));
+  dlg.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.t === state.key));
 }
 function openItem(m, i, from){
   const f = m.items[i];
-  menu = m; cur = i; opener = from; state = { ...fresh(), ...m.pick.st };
-  dlg.querySelectorAll(".chip").forEach(c => c.hidden = !m.chips.includes(c.dataset.t) || (c.dataset.t === "hawa" && !f.hawaiana));
+  menu = m; cur = i; opener = from; state = pick("choco");
+  dlg.querySelectorAll(".chip").forEach(c => c.hidden = c.dataset.t === "hawa" && !f.hawaiana);
   $("#dHint").textContent = m.hint;
-  $("#dPriceBox").hidden = !m.P;
   dlg.style.setProperty("--s", f.s);
   $("#dName").textContent = f.name;
   $("#dNote").textContent = f.note || ""; $("#dNote").hidden = !f.note;
@@ -109,7 +75,7 @@ function openItem(m, i, from){
 }
 dlg.addEventListener("click", e => {
   if (e.target === dlg || e.target.closest("[data-close]")) dlg.close ? dlg.close() : dlg.removeAttribute("open");
-  const c = e.target.closest(".chip"); if (c){ state = menu.toggle(state, c.dataset.t); updatePrice(); }
+  const c = e.target.closest(".chip"); if (c){ state = pick(c.dataset.t); updatePrice(); }
 });
 dlg.addEventListener("close", () => opener && opener.focus());
 
@@ -130,7 +96,7 @@ try {
     $("#ringList").innerHTML = RING.map(([f], i) => `<button type="button" class="ring-chip" data-i="${i}" style="--s:${f.s};--j:${f.j2 || f.c2}">${esc(f.name)}</button>`).join("");
     const P = k === "chocos" ? CONFIG.chocoPrices : CONFIG.prices;
     $("#nowPrice").textContent = (k === "chocos" ? "" : "Desde ") + money(P.base);
-    $("#nowKind").textContent = k === "chocos" ? "Bañado en chocolate" : "Vaso de helado";
+    $("#nowKind").textContent = k === "chocos" ? "Solo o con chocolate" : "Vaso de helado";
     const cta = $("#heroCta"); cta.href = k === "chocos" ? "#chocos" : "#menu"; cta.textContent = k === "chocos" ? "Ver chocos" : "Ver helados";
     pos = Math.max(0, RING.findIndex(([f]) => f.photo)); tween = null; active = -1;   // abre con una foto real
     idleUntil = nextAuto = now() + AUTO;
@@ -209,7 +175,7 @@ try {
     const c = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains("ring-card"));
     if (!c) return goTo(Math.round(pos));
     const i = +c.dataset.i;
-    if (i === active){ const m = MENUS[key === "chocos" ? 1 : 0], keep = m.pick; m.pick = m.options[0]; openItem(m, i, $("#heroCta")); m.pick = keep; goTo(Math.round(pos)); }
+    if (i === active){ openItem(MENUS[key === "chocos" ? 1 : 0], i, $("#heroCta")); goTo(Math.round(pos)); }
     else jump(i);
   });
   scene.addEventListener("pointercancel", () => { if (drag){ drag = null; goTo(Math.round(pos)); } });
