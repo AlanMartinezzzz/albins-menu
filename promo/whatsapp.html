@@ -4,22 +4,13 @@
 <link rel="stylesheet" href="promo.css">
 <style>
  html,body{ width:1080px; height:1350px }
- .page{ padding:56px 70px 64px; gap:0 }
- .logo{ width:520px }
- h1{ font-size:112px; font-weight:700; letter-spacing:-.03em; line-height:.95; margin-top:6px; text-align:center }
- .sub{ font-size:40px; font-weight:500; color:var(--ink2); margin-top:18px }
- .fan{ display:flex; align-items:flex-end; justify-content:center; margin:38px 0 34px; height:330px }
- .fan > div{ width:170px; margin:0 -14px }
- .fan .c{ width:205px; z-index:2 }
- .fan [data-choco]{ width:190px; margin-bottom:-6px }
- .fan .t1{ transform:rotate(-8deg) translateY(10px) } .fan .t2{ transform:rotate(-4deg) }
- .fan .t4{ transform:rotate(4deg) } .fan .t5{ transform:rotate(8deg) translateY(10px) }
- .qr-card{ flex-direction:row; gap:40px; padding:34px 46px 34px 34px; width:940px }
- .qr-card img{ width:300px; height:300px }
- .qr-text{ display:flex; flex-direction:column; gap:14px }
- .qr-text b{ font-size:46px; font-weight:700; line-height:1.02 }
- .qr-text span{ font-size:30px; font-weight:500; color:var(--ink2) }
- .link{ font-size:30px; margin-top:6px; line-height:1.15 }
+ .page{ padding:44px 60px 60px; justify-content:space-between }
+ .logo{ width:600px }
+ h1{ font-size:124px; font-weight:700; letter-spacing:-.03em; line-height:.95; text-align:center; margin-top:-20px }
+ .show{ position:relative; width:1080px; height:640px }
+ .show div{ position:absolute; bottom:0; filter:drop-shadow(0 18px 16px rgba(58,37,64,.18)) } .show img{ display:block; width:100% }
+ .go{ display:flex; gap:22px }
+ .go p{ background:#fff; border-radius:99px; padding:20px 38px; font-size:40px; font-weight:500 } .go b{ font-weight:700 }
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -53,20 +44,14 @@
 <main class="page">
   <svg class="logo" viewBox="0 0 640 300" role="img" aria-label="Albin's"><use href="#logo"/></svg>
   <h1>Aquí está el menú</h1>
-  <p class="sub">Helados y chocos, hechos al momento.</p>
-  <div class="fan">
-    <div class="t1" data-cup="fresa"></div><div class="t2" data-choco="banano"></div>
-    <div class="c" data-cup="oreo"></div>
-    <div class="t4" data-choco="fresa"></div><div class="t5" data-cup="mango"></div>
+  <div class="show">
+    <div style="left:170px;bottom:236px;width:310px;rotate:-7deg" data-img="img/choco-pan-choco.webp"></div>
+    <div style="right:170px;bottom:236px;width:310px;rotate:7deg" data-img="img/choco-banano-mani.webp"></div>
+    <div style="left:14px;width:345px" data-img="img/mora.webp"></div>
+    <div style="right:14px;width:345px" data-img="img/con-anicillo.webp"></div>
+    <div style="left:335px;width:410px" data-img="img/fresa.webp"></div>
   </div>
-  <div class="qr-card">
-    <img src="../qr/qr-menu.svg" alt="Código QR del menú de Albin's">
-    <div class="qr-text">
-      <b>Toca el enlace o escanea el código</b>
-      <span>Helados desde Q4.00<br>Chocos desde Q5.00</span>
-      <span class="link">alanmartinezzzz.github.io<br>/albins-menu</span>
-    </div>
-  </div>
+  <div class="go"><p>Helados desde <b data-desde="helados"></b></p><p>Chocos desde <b data-desde="chocos"></b></p></div>
 </main>
-<script src="promo.bundle.js"></script>
+<script type="module" src="promo.js"></script>
 </body></html>

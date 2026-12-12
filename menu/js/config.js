@@ -6,7 +6,9 @@ export const CONFIG = {
   about: "Somos un pequeño emprendimiento de smooths y helados de fruta. Licuamos cada vaso al momento con fruta, hielo y mucho cariño, para que tengas algo fresco y rico a buen precio.",
   prices: { base: 4.00, choco: 4.50, topping: 5.00, hawaiana: 5.00 },  // solo · con chocolate · con chocolate + manía o anicillo · hawaiana (vaso completo)
   chocoPrices: { base: 5.00, extra: 0.50 },  // chocos: ya traen chocolate · + manía o anicillo
-  order: ""   // cómo pedir (WhatsApp, en persona…): pendiente; vacío = no se muestra
+  whatsapp: "4453-7757",   // número para pedidos (8 dígitos = Guatemala); vacío = no se muestran los botones
+  hoja: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYdLLK7g_XRElylegmwKYMnj-Y390qrgh-YgKardIIUUCLAkkK3kean1WPEAyxwsw3j640-N1KrqWe/pubhtml",   // enlace de Archivo → Compartir → Publicar en la Web; vacío = todo disponible
+  order: ""   // otra nota de cómo pedir (horario, dirección…): pendiente; vacío = no se muestra
 };
 
 /* s = fondo pastel · k = tinta · j/j2 = helado arriba/abajo · sp = vetas y volumen
@@ -17,47 +19,47 @@ export const CONFIG = {
 export const FLAVORS = [
   { key:"fresa",     name:"Fresa",     s:"#FFD6E0", k:"#5E1A30", j:"#F5A3B5", j2:"#DD6683", sp:"#B23A58",
     detail:"fruit",  bits:["#C42F4E","#E2506E","#A8203F"],
-    note:"Fresa · Dulce · Refrescante", copy:"Fresas licuadas con hielo, con trocitos de fruta que se sienten en cada sorbo. El clásico que nunca falla.",
+    copy:"Con trocitos de fresa.",
     photo:"img/fresa.webp" },
   { key:"oreo",      name:"Oreo",      s:"#E6E0EE", k:"#2F2A38", j:"#E9E5EC", j2:"#BDB4C3", sp:"#6F6577",
     detail:"cookie", bits:["#2B2630","#3D3542","#1F1B22"],
-    note:"Galleta · Crema · Cacao", copy:"Base cremosa con galleta Oreo triturada: suave, dulce y con pedacitos crujientes de galleta negra.",
+    copy:"Cremoso y lleno de galleta.",
     photo:"img/oreo.webp" },
   { key:"vainilla",  name:"Vainilla",  s:"#FFF3C4", k:"#54400F", j:"#FFF2CF", j2:"#EDD28E", sp:"#C9A85A",
     detail:"plain",  bits:[],
-    note:"Vainilla · Suave · Dulce", copy:"Vainilla suave y cremosa, perfecta sola o con chocolate y anicillo encima.",
+    copy:"Suave, dulce y cremosa.",
     photo:"img/vainilla.webp" },
   { key:"coco",      name:"Coco",      s:"#E3F0FA", k:"#1F3D57", j:"#FAF8F3", j2:"#D5E2EC", sp:"#8DAAC2",
     detail:"flakes", bits:["#BFDDF2"],
-    note:"Coco · Cremoso · Tropical", copy:"Coco cremoso con hojuelas suaves, sabor a playa y vacaciones en un solo vaso.",
+    copy:"Sabor a playa.",
     photo:"img/coco.webp" },
   { key:"pina",      name:"Piña",      hawaiana:true, s:"#FFF0B3", k:"#574200", j:"#FFE89A", j2:"#F6CF55", sp:"#D9A520",
     detail:"fruit",  bits:["#F2B300","#FFD447","#E39E00"],
-    note:"Piña · Tropical · Jugosa", copy:"Piña dulce y jugosa licuada con hielo, refrescante y con su toque ácido natural.",
+    copy:"Dulce, jugosa y tropical.",
     photo:"img/pina.webp", photoHawa:"img/pina-hawaiana.webp" },
   { key:"frutas",    name:"Frutas",    s:"#FFDAD1", k:"#621F16", j:"#FFB4A3", j2:"#EF7F6C", sp:"#C2483A",
     detail:"fruit",  bits:["#D63A55","#F2B300","#F2871C","#7A3C8C","#4FAE5C"],
-    note:"Mixto · Tropical · Frutal", copy:"Una mezcla de frutas de temporada: fresa, piña, mango y más. Cada vaso es una fiesta.",
+    copy:"¡Una fiesta de frutas!",
     photo:"img/frutas.webp" },
   { key:"moca",      name:"Moca",      s:"#F1E3D5", k:"#4A2E1C", j:"#E8D1BA", j2:"#C9A283", sp:"#8E6247",
     detail:"swirl",  bits:[],
-    note:"Café · Cacao · Cremoso", copy:"Café con un toque de chocolate, frío y cremoso. Para los que necesitan energía con sabor.",
+    copy:"Café con chocolate, bien frío.",
     photo:"img/moca.webp" },
   { key:"chocolate", name:"Chocolate", s:"#ECDCD2", k:"#3E2116", j:"#C79E88", j2:"#946655", sp:"#5E3628",
     detail:"swirl",  bits:[],
-    note:"Cacao · Intenso · Cremoso", copy:"Chocolate intenso y cremoso. Si le agregas manía queda como un chocobanano en vaso.",
+    copy:"Intenso y cremoso.",
     photo:"img/chocolate.webp" },
   { key:"mango",     name:"Mango",     hawaiana:true, s:"#FFE0CC", k:"#663008", j:"#FFCC8F", j2:"#F8A452", sp:"#D27A22",
     detail:"fruit",  bits:["#F2871C","#FFB040","#E06F0A"],
-    note:"Mango · Maduro · Dulce", copy:"Mango maduro, espeso y dulcísimo. Sabe a mango recién cortado.",
+    copy:"Como recién cortado.",
     photo:"img/mango.webp", photoHawa:"img/mango-hawaiana.webp" },
   { key:"mora",      name:"Mora",      s:"#ECDDF4", k:"#3F1A4A", j:"#C48BC2", j2:"#874486", sp:"#55204F",
     detail:"fruit",  bits:["#3B1240","#5A1F5E","#7A2E73"],
-    note:"Mora · Silvestre · Ácida", copy:"Moras licuadas con su color profundo y un sabor entre dulce y ácido que refresca.",
+    copy:"Entre dulce y ácida.",
     photo:"img/mora.webp" },
   { key:"mania",     name:"Manía",     s:"#F6E7D3", k:"#4D3015", j:"#EBD3AE", j2:"#CFA673", sp:"#9A6A35",
     detail:"nuts",   bits:["#C48A4A","#D9A562","#A8702F"],
-    note:"", copy:"",   // descripción pendiente
+    copy:"",   // descripción pendiente
     photo:"img/mania.webp" }
 ];
 

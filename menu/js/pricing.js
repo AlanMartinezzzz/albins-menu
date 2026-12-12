@@ -1,8 +1,8 @@
 /* Reglas de precio y toppings (puras, sin DOM). */
 
-/* opción elegida: choco | mani | anis | hawa. Manía y anicillo van sobre el chocolate;
+/* opción elegida: solo | choco | mani | anis | hawa. Manía y anicillo van sobre el chocolate;
    la hawaiana (limón y pepita) es su propia versión y no lleva chocolate */
-export const pick = key => ({ key, choco: key !== "hawa", mani: key === "mani", anis: key === "anis", hawa: key === "hawa" });
+export const pick = key => ({ key, solo: key === "solo", choco: key !== "hawa" && key !== "solo", mani: key === "mani", anis: key === "anis", hawa: key === "hawa" });
 
 export function priceOf(state, prices){
   if (state.hawa && typeof prices.hawaiana === "number") return prices.hawaiana;
@@ -17,6 +17,12 @@ export const chocoPrice = (state, prices, f = {}) => (f.price ?? prices.base) + 
 export const money = n => "Q" + n.toFixed(2);
 
 export function comboText(flavorName, state){
-  const extras = [state.choco && "chocolate", state.mani && "manía", state.anis && "anicillo", state.hawa && "hawaiana"].filter(Boolean);
+  const extras = [state.solo && "solo", state.choco && "chocolate", state.mani && "manía", state.anis && "anicillo", state.hawa && "hawaiana"].filter(Boolean);
   return [flavorName, ...extras].join(" · ");
+}
+
+/* enlace de WhatsApp con el mensaje ya escrito; 8 dígitos = número de Guatemala (+502) */
+export function waLink(number, text){
+  const n = number.replace(/\D/g, "");
+  return `https://wa.me/${n.length === 8 ? "502" + n : n}?text=${encodeURIComponent(text)}`;
 }

@@ -28,7 +28,7 @@ test("en celular la tarjeta del centro y sus vecinas caben en pantalla", () => {
   for (const W of [320, 390, 768]){
     const c = fitCard(W, 500);
     assert.ok(c <= W * .5, `${W}px: ${c}`);
-    assert.ok(cover(1, c).x + c * .35 <= W / 2, `${W}px: vecina se sale`);  // girada 52° se ve ~0.6 de ancho
+    assert.ok(cover(1, c).x + c * .35 <= W / 2, `${W}px: vecina se sale`);  // girada 36° y al 86 % se ve ~0.7 de ancho
   }
 });
 test("la tarjeta cabe en el escenario, con límites", () => {

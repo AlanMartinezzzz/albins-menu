@@ -23,7 +23,7 @@ export function cover(d, c){
   return {
     x: s * (near * c * .78 + Math.max(0, a - 1) * c * .42),
     z: -near * c * .55 - Math.max(0, a - 1) * c * .3,
-    ry: -s * near * 52 || 0,   // sin -0 al centro
+    ry: -s * near * 36 || 0,   // sin -0 al centro
     scale: 1 + (1 - near) * .08,
     opacity: Math.min(1, Math.max(0, 3.2 - a)),
     zIndex: 100 - Math.round(a * 10)
