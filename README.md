@@ -30,7 +30,7 @@ Helados/
 - Extras: chocolate; encima va manía **o** anicillo. Piña y Mango admiten **Hawaiana** (limón y pepita)
 - Chocos (7): Chocobanano **Q3.00**, Chocopan **Q2.00**; Chocosandía, Chocopapaya, Chocofresa, Chocopiña y Chococo **Q5.00**, solos o con chocolate (mismo precio). Manía o anicillo encima: **+Q0.50**
 - Ver todos los dibujos juntos: http://localhost:8080/sabores.html
-- Pendiente: descripción de Manía, tamaños, forma de pedir (`order` en `menu/js/config.js`; vacío = no se muestra) y fotos del anicillo (vaso y chocos), de la Hawaiana, de Chocofresa sola, de Chocosandía y Chocopapaya con chocolate, y de Chocopiña, Chocopan y Chocopapaya con manía (mientras tanto se ven como dibujo). Para poner una foto de sabor: guárdala en `menu/img/` (recortada sin fondo, WebP, 600×800, base del vaso abajo al centro) y escribe su ruta en `photo` del sabor, por ejemplo `photo:"img/fresa.webp"`; se ve en el carrusel, la tarjeta y el detalle
+- Pendiente: descripción de Manía, tamaños, forma de pedir (`order` en `menu/js/config.js`; vacío = no se muestra) y fotos del vaso con anicillo y de la Hawaiana (mientras tanto se ven como dibujo). Los 7 chocos usan imágenes de referencia hechas con IA (`menu/img/choco-<fruta>-<solo|choco|mani|anis>.webp`). Para poner una foto de sabor: guárdala en `menu/img/` (recortada sin fondo, WebP, 600×800, base del vaso abajo al centro) y escribe su ruta en `photo` del sabor, por ejemplo `photo:"img/fresa.webp"`; se ve en el carrusel, la tarjeta y el detalle
 - Versión publicada (privada hasta que se comparta): https://claude.ai/artifact/GrnMaM5sjVQuqtEV6vJt9g
 
 ## Ver el menú en tu computadora
