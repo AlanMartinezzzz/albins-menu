@@ -57,7 +57,7 @@ svg.cup{display:block;width:100%;height:auto}
 :is(.top,.end.live) .lg-letter{transform-origin:50% 100%;animation:lgDrop .9s cubic-bezier(.3,.7,.3,1) calc(var(--i)*80ms) backwards,lgWave 5s ease-in-out calc(1.6s + var(--i)*90ms) infinite}
 :is(.top,.end.live) .lg-bit{animation:lgSplash .8s cubic-bezier(.2,.9,.3,1.5) calc(.35s + var(--i)*35ms) backwards,lgFloat 3.6s ease-in-out calc(1.3s + var(--i)*-.4s) infinite alternate}
 :is(.top,.end.live) .lg-stick{transform-origin:20% 100%;animation:lgSplash .8s cubic-bezier(.2,.9,.3,1.5) .7s backwards,lgSwing 2.4s ease-in-out 1.5s infinite alternate}
-body:not(:has(.hero.live)) .top .lg{animation-play-state:paused}
+body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:paused}
 @keyframes lgDrop{0%{opacity:0;transform:translateY(-170px) rotate(-14deg)}45%{opacity:1;transform:translateY(0) scale(1.18,.72)}65%{transform:translateY(-26px) scale(.94,1.08)}82%{transform:translateY(0) scale(1.06,.93)}}
 @keyframes lgWave{0%,16%,100%{transform:none}5%{transform:translateY(-20px) scale(.95,1.1)}10%{transform:translateY(0) scale(1.08,.9)}}
 @keyframes lgSplash{from{opacity:0;transform:scale(0) rotate(-90deg)}}
@@ -68,7 +68,7 @@ body:not(:has(.hero.live)) .top .lg{animation-play-state:paused}
 /* la portada cabe entera en la primera pantalla; el escenario toma el alto que sobra (app.js ajusta la tarjeta) */
 /* ola de color: al cambiar de sabor, su color crece desde el producto hasta cubrir la portada (app.js) */
 .hero-bg{position:absolute;inset:0;z-index:-2;overflow:hidden}
-.hero-bg span{position:absolute;left:50%;top:48%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;border-radius:50%}
+.hero-bg canvas{position:absolute;left:50%;top:48%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax}
 .hero{position:relative;background:var(--rose);height:100vh;height:100svh;min-height:540px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
   gap:8px;padding:calc(var(--logo)*.47 + 8px) 0 clamp(14px,3vh,28px);overflow:hidden;isolation:isolate;outline:0}
 /* nombre gigante detrás del producto; --len (letras) lo hace caber siempre a lo ancho */
@@ -87,10 +87,11 @@ body:not(:has(.hero.live)) .top .lg{animation-play-state:paused}
 .ring-card.on .photo{transform:scale(1.24)}
 .ring-card.on .photo.choco{transform:rotate(8deg) scale(1.2)}
 .ring-card .photo::after{content:none}   /* en 3D el foco taparía la foto */
-/* al llegar al centro: aterriza con rebote y luego flota */
-.ring-card.on svg,.ring-card.on .photo img{animation:land .9s cubic-bezier(.2,.8,.3,1.2),show 6s ease-in-out .9s infinite}
-@keyframes land{from{transform:perspective(700px) rotateY(-150deg) scale(.7)}}
-@keyframes show{25%{transform:perspective(700px) rotateY(13deg) translateY(-6px)}75%{transform:perspective(700px) rotateY(-13deg) translateY(-6px)}}
+/* camino al centro da una vuelta completa y luego flota. Gira el marco, no la <img>: así sus filtros no se recalculan en cada cuadro */
+.ring-card{perspective:700px}
+.ring-card.on svg,.ring-card.on .photo{animation:turn 1s cubic-bezier(.3,.1,.2,1),show 6s ease-in-out 1s infinite}
+@keyframes turn{from{rotate:y -360deg}to{rotate:y 0deg}}
+@keyframes show{25%{rotate:y 13deg;translate:0 -6px}75%{rotate:y -13deg;translate:0 -6px}}
 /* chispas de anicillo en órbita: pasan por delante y por detrás de las tarjetas */
 .orbit{position:absolute;left:50%;top:50%;transform-style:preserve-3d;pointer-events:none;animation:orbit 18s linear infinite;animation-play-state:paused}
 .hero.live .orbit{animation-play-state:running}
@@ -191,6 +192,8 @@ body:not(:has(.hero.live)) .top .lg{animation-play-state:paused}
   font:600 clamp(15px,4vw,19px) var(--ft)}
 .card .card-art{display:block;padding:4px 8% 0;transform:translateZ(46px);transition:transform .5s cubic-bezier(.2,.8,.3,1)}
 .card .card-art svg,.card .card-art img{animation:float 4.5s ease-in-out infinite;animation-delay:calc(var(--n,0) * -.7s)}
+.menu{content-visibility:auto;contain-intrinsic-size:auto 1800px}   /* no se prepara hasta acercarse */
+.menu:not(.live) .card-art *{animation-play-state:paused!important}   /* fuera de pantalla no gasta: trababa la portada en el teléfono */
 /* los dibujos que conviven con fotos usan su mismo encuadre, para que los nombres queden alineados */
 #grid .card-art{padding:26px 2% 0}   /* arriba, aire para la etiqueta del precio */
 #grid .card-art svg{aspect-ratio:3/4}
@@ -278,7 +281,7 @@ body:has(.hero.live) .wa-float{display:none}   /* en la portada ya se ve el bot�
   .grid li.wait{opacity:1}
   .lg{animation:none!important}
   .card,.cta,.wa,.arrow,.opt,.ring-chip,.ring-card .photo{transition:none}
-  .ring-card.on svg,.ring-card.on .photo img,.letters span,.now-meta.swap{animation:none}
+  .ring-card.on svg,.ring-card.on .photo,.letters span,.now-meta.swap{animation:none}
   .grid li,.card .card-art svg,.card .card-art img{animation:none}
   .card,.card-art{transform:none!important}
   .dlg[open]{animation:none}

@@ -143,9 +143,9 @@ try {
     }));
   }));
 
-  const ring = $("#ring"), scene = $("#ringScene"), now = () => performance.now(), AUTO = 3200;
+  const logo = $(".top"), ring = $("#ring"), scene = $("#ringScene"), now = () => performance.now(), AUTO = 3200;
   let cards = [], key = "helados";
-  let pos = 0, cw = 0, active = -1, tween = null, drag = null, idleUntil = 0, nextAuto = 0, raf = 0, heroOn = true;
+  let pos = 0, cw = 0, active = -1, tween = null, drag = null, idleUntil = 0, nextAuto = 0, raf = 0, last = 0, heroOn = true;
 
   function buildRing(k){
     key = k; RING = RINGS[k]; N = RING.length;
@@ -161,9 +161,11 @@ try {
 
   /* ola: el color nuevo crece desde el producto; al cubrir todo, se quitan las anteriores */
   function wave(color){
-    const bg = $(".hero-bg"), w = bg.appendChild(document.createElement("span"));
+    // canvas chico estirado: un círculo de este tamaño en CSS pesa decenas de MB y traba el teléfono
+    const bg = $(".hero-bg"), w = bg.appendChild(document.createElement("canvas")), g = w.getContext("2d");
+    w.width = w.height = 512;
+    g.fillStyle = color; g.arc(256, 256, 255, 0, 7); g.fill();
     const clean = () => { if (w.parentNode) while (bg.firstElementChild !== w) bg.firstElementChild.remove(); };
-    w.style.background = color;
     if (reduce.matches || !w.animate) return clean();
     w.animate([{ transform: "scale(0)" }, { transform: "none" }], { duration: 1000, easing: "cubic-bezier(.5,0,.2,1)" }).onfinish = clean;
   }
@@ -181,7 +183,10 @@ try {
       c.style.transform = `translate3d(${v.x.toFixed(1)}px,0,${v.z.toFixed(1)}px) rotateY(${v.ry.toFixed(1)}deg) scale(${v.scale.toFixed(3)})`;
       c.style.opacity = v.opacity; c.style.zIndex = v.zIndex;
     });
-    const i = activeIndex(pos, N);
+    // al girar, el destino se activa desde el principio: su vuelta y el giro van juntos
+    const i = activeIndex(tween ? tween.to : pos, N), still = !tween && !drag;
+    logo.classList.toggle("still", !still);   // el logo es SVG: si se mueve a la vez, se traba
+    if (still) root.style.setProperty("--panel", RING[i][0].s);   // recalcula toda la página: solo en reposo
     if (i !== active){
       active = i;
       const name = RING[i][0].name, meta = $(".now-meta");
@@ -191,7 +196,6 @@ try {
       meta.classList.remove("swap"); void meta.offsetWidth; meta.classList.add("swap");   // reinicia la animación
       $("#stage").style.setProperty("--len", name.length);
       wave(RING[i][0].s);
-      root.style.setProperty("--panel", RING[i][0].s);
       cards.forEach((c, j) => c.classList.toggle("on", j === i));
       const list = $("#ringList");
       [...list.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
@@ -202,22 +206,24 @@ try {
   const moving = () => heroOn && (tween || drag || !reduce.matches);
   function tick(t){
     if (tween){
-      const p = clamp((t - tween.t0) / tween.d), e = 1 - (1 - p) ** 3;
+      tween.t += Math.min(t - last, 34);   // un cuadro lento retrasa el giro, no lo hace saltar
+      const p = clamp(tween.t / tween.d), e = 1 - (1 - p) ** 3;
       pos = tween.from + (tween.to - tween.from) * e;
       if (p >= 1) tween = null;
     } else if (!drag && !reduce.matches && t > idleUntil && t > nextAuto){
       goTo(Math.round(pos) + 1, false);   // avance automático
     }
+    last = t;
     drawRing();
     raf = moving() ? requestAnimationFrame(tick) : 0;
   }
-  const kick = () => { if (!raf && moving()) raf = requestAnimationFrame(tick); };
+  const kick = () => { if (!raf && moving()) last = now(), raf = requestAnimationFrame(tick); };
 
   function goTo(to, byUser = true){
     if (byUser) idleUntil = now() + 5000;
     nextAuto = now() + AUTO;
     if (reduce.matches){ tween = null; pos = to; drawRing(); return; }
-    tween = { from: pos, to, t0: now(), d: 700 }; kick();
+    tween = { from: pos, to, t: 0, d: 800 }; kick();
   }
   const step = dir => goTo(snapPos(tween ? tween.to : pos, dir));
   // ir a la tarjeta i por el camino más corto
@@ -266,7 +272,7 @@ try {
       e.target.classList.toggle("live", e.isIntersecting);
       if (e.target === hero){ heroOn = e.isIntersecting; kick(); }
     })).observe(hero);
-    const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("live", e.isIntersecting)));
+    const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "-1px" });   // -1px: tocar el borde no es verse
     live.observe(burst); live.observe(end);
     document.querySelectorAll(".menu").forEach(m => live.observe(m));
     // las tarjetas entran cuando llegan a la pantalla
