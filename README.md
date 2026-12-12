@@ -52,7 +52,8 @@ Pruebas: `npm test`
 2. **Panel**: al bajar, una tarjeta del color del sabor activo crece hasta llenar la pantalla, con partículas de hielo y confeti.
 3. **Menú**: cuadrícula con los 11 sabores (2 columnas en celular, 3 en tableta, 4 en computadora), centrada. Cada vaso se ve solo con su precio; al tocarlo abre con chocolate y las opciones Solo, Chocolate, Manía, Anicillo (y Hawaiana en Piña y Mango), que cambian la imagen y el precio (Escape o ✕ para cerrar).
 4. **Chocos**: misma cuadrícula y forma de elegir: cada choco se ve solo y, al tocarlo, abre con chocolate y cuatro opciones (Solo, Chocolate, Manía, Anicillo) que cambian la imagen y el precio. La portada tiene botones "Ver helados" y "Ver chocos".
-5. **Cierre**: cómo pedir (cuando se llene), logo animado, "Artisanal ice cream" y "Volver arriba".
+5. **Barra fija** abajo (Helados, Chocos, WhatsApp): lleva a cada sección desde cualquier parte.
+6. **Cierre**: cómo pedir (cuando se llene), logo animado, "Artisanal ice cream" y "Volver arriba".
 
 Estilo heladería: al cambiar de sabor una ola de su color cubre la portada, con el nombre gigante detrás del producto y chispas de anicillo en órbita 3D, productos que llegan volando en el panel, bordes que se derriten entre secciones y lluvia de chocolate, manía, anicillo o limón y pepita al elegir una opción.
 

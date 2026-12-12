@@ -70,7 +70,7 @@ body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:pause
 .hero-bg{position:absolute;inset:0;z-index:-2;overflow:hidden}
 .hero-bg canvas{position:absolute;left:50%;top:48%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax}
 .hero{position:relative;background:var(--rose);height:100vh;height:100svh;min-height:540px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
-  gap:8px;padding:calc(var(--logo)*.47 + 8px) 0 clamp(14px,3vh,28px);overflow:hidden;isolation:isolate;outline:0}
+  gap:8px;padding:calc(var(--logo)*.47 + 8px) 0 calc(86px + env(safe-area-inset-bottom));overflow:hidden;isolation:isolate;outline:0}
 /* nombre gigante detrás del producto; --len (letras) lo hace caber siempre a lo ancho */
 .stage{position:relative;flex:1 1 auto;min-height:0;width:100%;--tf:min(calc(156vw/var(--len,5)),27vw,24vh,230px)}
 .flavor-now{position:absolute;top:0;left:0;right:0;z-index:-1;margin:0;text-align:center;font:700 var(--tf)/1 var(--ft);letter-spacing:-.03em;white-space:nowrap;pointer-events:none;will-change:transform}
@@ -193,6 +193,7 @@ body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:pause
 .card .card-art{display:block;padding:4px 8% 0;transform:translateZ(46px);transition:transform .5s cubic-bezier(.2,.8,.3,1)}
 .card .card-art svg,.card .card-art img{animation:float 4.5s ease-in-out infinite;animation-delay:calc(var(--n,0) * -.7s)}
 .menu{content-visibility:auto;contain-intrinsic-size:auto 1800px}   /* no se prepara hasta acercarse */
+.measure .menu{content-visibility:visible}
 .menu:not(.live) .card-art *{animation-play-state:paused!important}   /* fuera de pantalla no gasta: trababa la portada en el teléfono */
 /* los dibujos que conviven con fotos usan su mismo encuadre, para que los nombres queden alineados */
 #grid .card-art{padding:26px 2% 0}   /* arriba, aire para la etiqueta del precio */
@@ -261,12 +262,25 @@ body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:pause
 .hero-go{display:flex;justify-content:center;gap:10px}
 .hero-go .wa{padding:0 20px 0 16px;box-shadow:0 10px 24px -12px rgba(58,37,64,.6)}
 .hero-go .cta{padding:0 24px;white-space:nowrap}
-body:has(.hero.live) .wa-float{display:none}   /* en la portada ya se ve el botón con el número */
-.wa-float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;width:58px;height:58px;box-shadow:0 12px 24px -10px rgba(58,37,64,.6)}
+/* barra fija: lleva a cada sección sin tener que saber que hay que bajar */
+.bar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:flex;gap:2px;width:min(calc(100% - 16px),460px);
+  padding:5px;border-radius:26px;background:#fff;box-shadow:0 14px 34px -10px rgba(58,37,64,.5)}
+.bar a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:21px;color:var(--ink);text-decoration:none;
+  font:600 min(14px,3.7vw)/1.1 var(--ft);white-space:nowrap;transition:background-color .2s}
+.bar a[hidden]{display:none}
+.bar a:active{background:var(--rose)}
+@media (hover:hover){.bar a:not(.bar-wa):hover{background:var(--rose)}}
+.bar svg,.hero-go .cta svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* pantallas bajas: sin la fila de sabores (quedan las flechas) el vaso no tapa el precio */
+@media (max-height:680px){.ring-list{display:none}.hero{gap:12px}}
+@media (max-width:340px){.hero-go .cta{padding:0 16px}.hero-go .wa{padding:0 14px 0 12px}}
+.bar .bar-wa{background:#25D366}
+.bar-wa svg{fill:currentColor;stroke:none}
+.hero-go .cta svg{width:20px;height:20px;margin-left:8px}
 .dlg .wa{width:100%;margin-top:14px}
 
 /* ---------- cierre ---------- */
-.end{padding:72px 20px 56px;text-align:center;background:linear-gradient(180deg,var(--cream),var(--lav))}
+.end{padding:72px 20px calc(110px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(180deg,var(--cream),var(--lav))}
 .end-logo{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,40px);flex-wrap:wrap;margin-bottom:8px}
 .end-mark{width:min(92vw,480px);height:auto;overflow:visible}
 .tagline{margin:20px 0 32px;text-wrap:balance;font:700 clamp(40px,11vw,96px)/.95 var(--ft);letter-spacing:-.03em;color:var(--ink)}

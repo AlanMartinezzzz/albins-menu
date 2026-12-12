@@ -20,9 +20,15 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hidden = false; }
 if (CONFIG.whatsapp){
   $("#waNum").textContent = CONFIG.whatsapp;
-  $("#waHero").href = $("#waFloat").href = waLink(CONFIG.whatsapp, "¡Hola! Quiero hacer un pedido.");
-  $("#waHero").hidden = $("#waFloat").hidden = false;
+  $("#waHero").href = $("#waBar").href = waLink(CONFIG.whatsapp, "¡Hola! Quiero hacer un pedido.");
+  $("#waHero").hidden = $("#waBar").hidden = false;
 }
+
+/* las listas fuera de pantalla solo tienen un alto aproximado (content-visibility): al saltar a una sección se miden antes, para caer justo en ella */
+document.addEventListener("click", e => {
+  if (!e.target.closest('a[href^="#"]')) return;
+  root.classList.add("measure"); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("measure")));
+});
 
 /* =========================================================
    1) MENÚ Y DIÁLOGO — lo esencial, va primero

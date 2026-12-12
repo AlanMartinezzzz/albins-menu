@@ -66,7 +66,7 @@
     </div>
     <div class="ring-list" id="ringList" role="group" aria-label="Todo el catálogo"></div>
     <div class="hero-go">
-      <a class="cta" id="heroCta" href="#menu">Ver menú</a>
+      <a class="cta" id="heroCta" href="#menu">Ver menú <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
       <a class="wa" id="waHero" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg><span class="sr">WhatsApp </span><span id="waNum"></span></a>
     </div>
   </section>
@@ -113,7 +113,11 @@
   <a class="cta" href="#top">Volver arriba</a>
 </footer>
 
-<a class="wa wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg></a>
+<nav class="bar" aria-label="Ir a">
+  <a href="#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-2 12H7zM4 9h16M12 9l1-7"/></svg>Helados</a>
+  <a href="#chocos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15V7a5 5 0 0 1 10 0v8zM12 15v7M7 10c2 2 3-1 5 0s3 1 5 0"/></svg>Chocos</a>
+  <a class="bar-wa" id="waBar" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
+</nav>
 
 <dialog class="dlg" id="dlg" aria-labelledby="dName">
   <button class="dlg-close" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
