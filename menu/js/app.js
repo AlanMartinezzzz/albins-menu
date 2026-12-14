@@ -193,13 +193,12 @@ cartDlg.addEventListener("click", e => {
   ($(`#lines [data-id="${id}"] [data-d="${d}"]:enabled`) || $(`#lines [data-id="${id}"] [data-d]:enabled`) || $("#cartTitle")).focus();
 });
 $("#cartClear").addEventListener("click", () => { cart = {}; saveCart(); $("#cartTitle").focus(); });
-form.addEventListener("change", () => $("#cartNote").textContent = [
-  form.place.value.startsWith("Otro") && "Escríbenos el lugar en el chat.",
-  form.how.value === "A domicilio" ? "Te confirmamos por WhatsApp si llegamos hasta ahí." : form.how.value && "Te decimos por WhatsApp dónde recogerlo."
-].filter(Boolean).join(" "));
+/* el ejemplo en gris cambia según el lugar */
+const WHERE = { Golan: "la garita o portón blanco", Guadalupana: "oficinas, afuera de Bantrab", "Otro lugar": "colonia y una referencia" };
+form.addEventListener("change", () => { form.where.placeholder = `Ej.: ${WHERE[form.place.value] || WHERE.Golan}`; });
 form.addEventListener("submit", e => {
   e.preventDefault();
-  window.open(waLink(CONFIG.whatsapp, orderText(cartLines().filter(l => !l.out), form.how.value, form.place.value)), "_blank", "noopener");
+  window.open(waLink(CONFIG.whatsapp, orderText(cartLines().filter(l => !l.out), form.place.value, form.where.value.trim())), "_blank", "noopener");
 });
 renderCart();
 

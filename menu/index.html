@@ -171,17 +171,15 @@
       <ul class="lines" id="lines"></ul>
       <p class="total"><span class="hint">Total de productos</span> <b id="cartTotal" aria-live="polite"></b></p>
       <fieldset class="how">
-        <legend>¿Cómo lo quieres?</legend>
-        <label><input type="radio" name="how" value="Paso a recoger" required><span>Paso a recoger</span></label>
-        <label><input type="radio" name="how" value="A domicilio"><span>A domicilio</span></label>
-      </fieldset>
-      <fieldset class="how">
-        <legend>¿De dónde nos pides?</legend>
+        <legend>Solo a domicilio.<br>¿De dónde nos pides?</legend>
         <label><input type="radio" name="place" value="Golan" required><span>Golan</span></label>
         <label><input type="radio" name="place" value="Guadalupana"><span>Guadalupana</span></label>
-        <label><input type="radio" name="place" value="Otro lugar (te digo cuál aquí)"><span>Otro lugar</span></label>
+        <label><input type="radio" name="place" value="Otro lugar"><span>Otro lugar</span></label>
       </fieldset>
-      <p class="cart-note" id="cartNote" role="status"></p>
+      <label class="where" for="where">¿En dónde te lo entregamos?</label>
+      <input class="where-in" id="where" name="where" required maxlength="120" pattern=".*\S.*" title="Escribe en dónde te lo entregamos" placeholder="Ej.: la garita o portón blanco" autocomplete="off">
+      <p class="cart-note">Te confirmamos por WhatsApp si llegamos hasta ahí.</p>
+      <p class="wait"><b><span aria-hidden="true">🛵 </span>Al llegar te esperamos 5 minutos</b> Te avisamos cuando vayamos en camino. ¡Sal a tiempo para que no se derrita!</p>
       <button class="wa" id="cartSend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>Enviar por WhatsApp</button>
       <button class="clear" id="cartClear" type="button">Vaciar pedido</button>
     </div>

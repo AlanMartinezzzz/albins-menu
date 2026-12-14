@@ -12,8 +12,8 @@ export const swap = (cart, from, to) => Object.entries(cart).reduce((o, [id, qty
   const k = id === from ? to : id; o[k] = (o[k] || 0) + qty; return o;
 }, {});
 
-export function orderText(lines, how, place){
+export function orderText(lines, place, where){
   return ["¡Hola! Quiero hacer este pedido:", "",
     ...lines.map(l => `• ${l.qty} x ${l.text} = ${money(l.qty * l.price)}`), "",
-    `Total de productos: ${money(total(lines))}`, `Entrega: ${how}`, ...(place ? [`Pido desde: ${place}`] : [])].join("\n");
+    `Total de productos: ${money(total(lines))}`, `Entrega a domicilio: ${place}, ${where}`, "Estaré pendiente para salir a recibirlo."].join("\n");
 }

@@ -307,6 +307,12 @@ body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:pause
 .how span{display:grid;place-items:center;min-height:48px;padding:0 12px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:600 16px/1.1 var(--ft);text-align:center}
 .how input:checked + span{background:var(--ink);color:var(--cream)}
 .how input:focus-visible + span{outline:3px solid var(--ink);outline-offset:3px}
+.where{display:block;margin:18px 0 8px;font:600 18px var(--ft)}
+.where-in{width:100%;min-height:48px;padding:0 10px;border-radius:16px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:400 16px var(--fb)}
+.where-in::placeholder{color:#6F6873;opacity:1}
+.where-in:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.cart .wait{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--butter);color:var(--ink);font:400 15px/1.4 var(--fb)}
+.wait b{display:block;font:600 18px/1.25 var(--ft);margin-bottom:2px}
 /* teléfonos angostos: sin la foto, el nombre no choca con los botones */
 @media (max-width:380px){.line-art{display:none}.line-do{padding-left:0}}
 .cart .cart-note{margin:14px 0 0;font:500 16px/1.3 var(--ft);color:var(--ink2)}
