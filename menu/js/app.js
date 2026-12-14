@@ -151,6 +151,7 @@ function renderCart(){
       <span class="line-do">${l.out ? "" : `<button class="edit" type="button" aria-label="Editar ${esc(l.text)}">Editar</button>`}<button class="del" type="button" aria-label="Eliminar ${esc(l.text)}">Eliminar</button></span>
     </li>`).join("");
   $("#cartTotal").textContent = money(total(ok));
+  $("#cartLabel").textContent = n ? `Pedido ${money(total(ok))}` : "Mi pedido";
   $("#cartSend").disabled = !ok.length;
 }
 function addToCart(id, d){
@@ -224,6 +225,8 @@ try {
   }));
 
   const logo = $(".top"), ring = $("#ring"), scene = $("#ringScene"), now = () => performance.now(), AUTO = 3200;
+  /* en el teléfono no avanza solo: cambiaría de sabor justo cuando el dedo va a tocar */
+  const touch = matchMedia("(pointer: coarse), (max-width: 767px)"), auto = () => !reduce.matches && !touch.matches;
   let cards = [], key = "helados";
   let pos = 0, cw = 0, active = -1, tween = null, drag = null, idleUntil = 0, nextAuto = 0, raf = 0, last = 0, heroOn = true;
 
@@ -234,7 +237,6 @@ try {
     cards = [...ring.children];
     ring.insertAdjacentHTML("beforeend", `<div class="orbit">${Array.from({ length: 10 }, (_, i) =>
       `<i style="--a:${i * 36}deg;--y:${(((i * 7) % 11) / 10 - .5).toFixed(2)};--r:${(i * 53) % 180}deg;--cc:${RAIN.anis[0][i % 5]}"></i>`).join("")}</div>`);
-    $("#ringList").innerHTML = RING.map(([f], i) => `<button type="button" class="ring-chip" data-i="${i}" style="--s:${f.s};--j:${f.j2 || f.c2}">${esc(f.name)}</button>`).join("");
     pos = Math.max(0, RING.findIndex(([f]) => f.photo)); tween = null; active = -1;   // abre con una foto real
     idleUntil = nextAuto = now() + AUTO;
   }
@@ -277,20 +279,19 @@ try {
       $("#stage").style.setProperty("--len", name.length);
       wave(RING[i][0].s);
       cards.forEach((c, j) => c.classList.toggle("on", j === i));
-      const list = $("#ringList");
-      [...list.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
-      // en celular la lista se desliza: deja el actual a la vista sin mover la página
-      if (list.scrollWidth > list.clientWidth){ const b = list.children[i]; list.scrollTo({ left: b.offsetLeft - (list.clientWidth - b.offsetWidth) / 2, behavior: reduce.matches ? "auto" : "smooth" }); }
+      $("#ringList").lastElementChild.hidden = !RING[i][0].hawaiana;
     }
   }
-  const moving = () => heroOn && (tween || drag || !reduce.matches);
+  const moving = () => heroOn && (tween || drag || auto());
   function tick(t){
     if (tween){
       tween.t += Math.min(t - last, 34);   // un cuadro lento retrasa el giro, no lo hace saltar
       const p = clamp(tween.t / tween.d), e = 1 - (1 - p) ** 3;
       pos = tween.from + (tween.to - tween.from) * e;
       if (p >= 1) tween = null;
-    } else if (!drag && !reduce.matches && t > idleUntil && t > nextAuto){
+    } else if (dlg.open){
+      nextAuto = t + AUTO;   // con el detalle abierto no cambia lo de atrás
+    } else if (!drag && auto() && t > idleUntil && t > nextAuto){
       goTo(Math.round(pos) + 1, false);   // avance automático
     }
     last = t;
@@ -312,7 +313,7 @@ try {
   $("#ringPick").addEventListener("change", e => { buildRing(e.target.value); drawRing(); kick(); });
   $("#ringPrev").onclick = () => step(-1);
   $("#ringNext").onclick = () => step(1);
-  $("#ringList").addEventListener("click", e => { const b = e.target.closest(".ring-chip"); if (b) jump(+b.dataset.i); });
+  $("#ringList").addEventListener("click", e => { const b = e.target.closest(".ring-chip"); if (b) openItem(MENUS[key === "chocos" ? 1 : 0], active, b, b.dataset.t); });
 
   scene.addEventListener("pointerdown", e => {
     drag = { x: e.clientX, p: pos, moved: false }; tween = null;
@@ -393,6 +394,7 @@ try {
     onScroll();
   }
 
+  touch.addEventListener && touch.addEventListener("change", kick);
   addEventListener("resize", layout);
   // el escenario cambia de alto también al girar el teléfono o al mostrarse/ocultarse la barra del navegador
   if ("ResizeObserver" in window) new ResizeObserver(() => layout()).observe(scene);

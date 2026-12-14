@@ -47,7 +47,7 @@ Pruebas: `npm test`
 
 ## Cómo está armada la página
 
-1. **Portada**: carrusel con selector Helados / Chocos (11 vasos o 7 chocos): avanza solo y se arrastra o se mueve con flechas; muestra el nombre gigante, el precio y la lista completa para saltar a cualquiera. Tocar el producto del centro abre su detalle.
+1. **Portada**: carrusel con selector Helados / Chocos (11 vasos o 7 chocos): en computadora avanza solo (en el teléfono no, para no cambiar justo al tocar) y se arrastra o se mueve con flechas; muestra el nombre gigante, el precio y las opciones (Solo, Chocolate, Manía, Anicillo y, en Piña y Mango, Hawaiana), que abren el producto del centro ya con esa opción. Tocar el producto también abre su detalle.
 2. **Panel**: al bajar, una tarjeta del color del sabor activo crece hasta llenar la pantalla, con partículas de hielo y confeti.
 3. **Menú**: cuadrícula con los 11 sabores (2 columnas en celular, 3 en tableta, 4 en computadora), centrada. Cada vaso se ve solo con su precio; al tocarlo abre con chocolate y las opciones Solo, Chocolate, Manía, Anicillo (y Hawaiana en Piña y Mango), que cambian la imagen y el precio (Escape o ✕ para cerrar).
 4. **Chocos**: misma cuadrícula y forma de elegir: cada choco se ve solo y, al tocarlo, abre con chocolate y cuatro opciones (Solo, Chocolate, Manía, Anicillo) que cambian la imagen y el precio. La portada tiene botones "Ver helados" y "Ver chocos".

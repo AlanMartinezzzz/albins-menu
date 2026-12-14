@@ -71,7 +71,13 @@
       </div>
       <button class="arrow arrow-dark" id="ringNext" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="ring-list" id="ringList" role="group" aria-label="Todo el catálogo"></div>
+    <div class="ring-list" id="ringList" role="group" aria-label="Cómo lo quieres">
+      <button type="button" class="ring-chip" data-t="solo" aria-describedby="flavorName">Solo</button>
+      <button type="button" class="ring-chip" data-t="choco" aria-describedby="flavorName">Chocolate</button>
+      <button type="button" class="ring-chip" data-t="mani" aria-describedby="flavorName">Manía</button>
+      <button type="button" class="ring-chip" data-t="anis" aria-describedby="flavorName">Anicillo</button>
+      <button type="button" class="ring-chip" data-t="hawa" aria-describedby="flavorName" hidden>Hawaiana</button>
+    </div>
     <div class="hero-go">
       <a class="cta" id="heroCta" href="#menu">Ver menú <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
       <a class="wa" data-wa target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg><span class="sr">WhatsApp </span><span data-wa-num></span></a>
@@ -102,7 +108,7 @@
   <section class="menu menu-chocos" id="chocos" aria-labelledby="chocosTitle">
     <div class="menu-head">
       <h2 id="chocosTitle">Elige tu choco</h2>
-      <p class="menu-sub">En palito y bañado en chocolate.</p>
+      <p class="menu-sub">En palito, solo o bañado en chocolate.</p>
     </div>
     <ul class="grid" id="chocoGrid"></ul>
   </section>
@@ -131,7 +137,7 @@
 <nav class="bar" aria-label="Ir a">
   <a href="#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-2 12H7zM4 9h16M12 9l1-7"/></svg>Helados</a>
   <a href="#chocos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15V7a5 5 0 0 1 10 0v8zM12 15v7M7 10c2 2 3-1 5 0s3 1 5 0"/></svg>Chocos</a>
-  <button class="bar-cart" id="cartOpen" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 8a3.5 3.5 0 0 1 7 0"/></svg>Mi pedido<b id="cartN" hidden></b></button>
+  <button class="bar-cart" id="cartOpen" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 8a3.5 3.5 0 0 1 7 0"/></svg><span id="cartLabel">Mi pedido</span> <b id="cartN" hidden></b></button>
 </nav>
 <p class="toast" id="toast" role="status"></p>
 

@@ -104,19 +104,16 @@ body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:pause
 .arrow-dark{background:var(--ink);color:var(--cream)}
 .arrow-dark:hover{background:#4a3550}
 .now{text-align:center;min-width:0}
-/* todo el catálogo a la vista: toca uno y va al centro */
-/* una sola fila que se desliza, con los bordes desvanecidos para que se note que hay más */
-.ring-list{position:relative;display:flex;gap:8px;width:100%;max-width:1180px;box-sizing:border-box;margin:4px 0 6px;padding:2px 24px;
-  overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+/* cómo lo quieres: abre el producto del centro ya con esa opción. Una sola fila; si no cabe, se desliza */
+.ring-list{position:relative;display:flex;justify-content:safe center;gap:min(8px,1.6vw);width:100%;box-sizing:border-box;margin:4px 0 6px;padding:2px 10px;
+  overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
 .ring-list::-webkit-scrollbar{display:none}
-.ring-chip:first-child{margin-left:auto}.ring-chip:last-child{margin-right:auto}
-.ring-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:999px;cursor:pointer;
-  border:2px solid rgba(58,37,64,.12);background:rgba(255,255,255,.75);color:var(--ink);font:600 15px var(--ft);transition:transform .25s,background .25s}
-.ring-chip::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--j);box-shadow:inset 0 0 0 2px #fff}
+.ring-chip{flex:none;min-height:44px;padding:0 min(16px,3.4vw);border-radius:999px;cursor:pointer;
+  border:2px solid rgba(58,37,64,.12);background:#fff;color:var(--ink);font:600 min(16px,4.1vw) var(--ft);transition:transform .25s}
 .ring-chip:hover{transform:translateY(-2px)}
-.ring-chip[aria-pressed=true]{border-color:var(--ink);background:var(--s)}
+.ring-chip:active{transform:scale(.95)}
 .ring-chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.ring-chip{flex:none}
+.ring-chip[hidden]{display:none}
 /* selector Helados / Chocos de la portada */
 .pick{display:flex;gap:4px;margin:0 0 4px;padding:4px;border:0;border-radius:999px;background:rgba(255,255,255,.75);
   box-shadow:0 8px 20px -14px rgba(58,37,64,.5)}
@@ -272,8 +269,9 @@ body:not(:has(.hero.live)) .top .lg,.top.still .lg.lg{animation-play-state:pause
 .bar a:active{background:var(--rose)}
 @media (hover:hover){.bar a:hover{background:var(--rose)}}
 .bar svg,.hero-go .cta svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* pantallas bajas: sin la fila de sabores (quedan las flechas) el vaso no tapa el precio */
-@media (max-height:680px){.ring-list{display:none}.hero{gap:12px}}
+@media (max-height:680px){.hero{gap:4px}.ring-list{margin:0}}
+@media (max-height:600px){.ring{translate:0 -6px}}   /* el vaso no pisa el precio */
+@media (max-height:480px){.bar a,.bar button{flex-direction:row;gap:8px;min-height:44px}.bar .bar-cart b{left:4px}}   /* teléfono acostado: la barra tapa menos */
 @media (max-width:340px){.hero-go .cta{padding:0 16px}.hero-go .wa{padding:0 14px 0 12px}}
 .bar .bar-cart{background:var(--ink);color:var(--cream)}
 .bar-cart b{position:absolute;top:2px;left:calc(50% + 6px);min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#FFD447;color:var(--ink);font:700 14px/22px var(--ft)}
