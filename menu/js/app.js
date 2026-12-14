@@ -20,9 +20,9 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hidden = false; }
 if (CONFIG.whatsapp){
-  $("#waNum").textContent = CONFIG.whatsapp;
-  $("#waHero").href = waLink(CONFIG.whatsapp, "¡Hola! Quiero hacer un pedido.");
-  $("#waHero").hidden = $("#cartOpen").hidden = false;
+  document.querySelectorAll("[data-wa-num]").forEach(el => el.textContent = CONFIG.whatsapp);
+  document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink(CONFIG.whatsapp, "¡Hola! Quiero hacer un pedido."); a.hidden = false; });
+  $("#cartOpen").hidden = false;
 }
 
 /* las listas fuera de pantalla solo tienen un alto aproximado (content-visibility): al saltar a una sección se miden antes, para caer justo en ella */
