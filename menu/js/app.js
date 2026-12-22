@@ -1,7 +1,7 @@
 import { CONFIG, FLAVORS, CHOCOS } from "./config.js";
 import { cupSVG, esc } from "./cup.js";
 import { chocoSVG } from "./choco.js";
-import { photoHTML, chocoPhotoHTML } from "./photo.js";
+import { photoHTML, chocoPhotoHTML, DIPS } from "./photo.js";
 import { fitCard, offset, activeIndex, snapPos, cover } from "./ring.js";
 import { pick, priceOf, chocoPrice, money, comboText, waLink } from "./pricing.js";
 import { total, clean, swap, orderText } from "./cart.js";
@@ -13,17 +13,21 @@ const root = document.documentElement;
 /* foto real del helado; si no hay de esa combinación, el dibujo con sus toppings */
 const heladoArt = (f, uid, deco, st = {}) => photoHTML(f, st) || cupSVG(f, uid, deco, st);
 const chocoArt = (f, uid, deco, st = {}) => chocoPhotoHTML(f, st) || chocoSVG(f, uid, deco, st);
-/* anillo de la portada: muestra helados o chocos, según el selector */
-const RINGS = { helados: FLAVORS.map(f => [f, heladoArt]), chocos: CHOCOS.map(f => [f, (f, uid, deco) => chocoArt(f, uid, deco, { solo: true })]) };
-let RING = RINGS.helados, N = RING.length;
+/* anillo de la portada: muestra chocos o helados, según el selector */
+const RINGS = { helados: FLAVORS, chocos: CHOCOS };
+let RING = RINGS.chocos, N = RING.length;
+/* el QR de la pared abre la página con ?aqui=1: se pide ahí mismo, sin WhatsApp ni entrega */
+const HERE = new URLSearchParams(location.search).has("aqui");
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 if (CONFIG.order){ $("#orderText").textContent = CONFIG.order; $("#orderBox").hidden = false; }
-if (CONFIG.whatsapp){
+if (CONFIG.whatsapp && !HERE){
   document.querySelectorAll("[data-wa-num]").forEach(el => el.textContent = CONFIG.whatsapp);
   document.querySelectorAll("[data-wa]").forEach(a => { a.href = waLink(CONFIG.whatsapp, "¡Hola! Quiero hacer un pedido."); a.hidden = false; });
-  $("#cartOpen").hidden = false;
 }
+const CAN_ORDER = HERE || !!CONFIG.whatsapp;
+$("#cartOpen").hidden = !CAN_ORDER;
+if (HERE){ $("#homeBox").hidden = $("#homeBox").disabled = $("#cartSend").hidden = $("#cartSend").disabled = true; $("#hereBox").hidden = $("#hereBox").disabled = false; }
 
 /* las listas fuera de pantalla solo tienen un alto aproximado (content-visibility): al saltar a una sección se miden antes, para caer justo en ella */
 document.addEventListener("click", e => {
@@ -44,11 +48,11 @@ const MENUS = [
 
 /* lazy: las fotos de las tarjetas se descargan al acercarse; las de la portada van primero */
 MENUS.forEach((m, mi) => {
-  m.grid.innerHTML = m.items.map((f, i) => `<li style="--n:${i % 4}"><button class="card" type="button" data-i="${i}" style="--s:${f.s};--k:${f.k}">
+  m.grid.innerHTML = m.items.map((f, i) => `<li${f.star ? ' class="star"' : ""} style="--n:${i % 4}"><button class="card" type="button" data-i="${i}" style="--s:${f.s};--k:${f.k}">
       <span class="card-price">${money(m.price(m.st, m.P, f))}</span>
       <span class="card-art">${m.art(f, `m${mi}_${i}`, true, m.st).replace("<img ", '<img loading="lazy" ')}</span>
       <span class="card-name">${esc(f.name)}</span>
-      ${f.hawaiana ? '<span class="card-sub">También hawaiana</span>' : ""}
+      ${f.star ? '<span class="card-sub">Solo, con chocolate, manía o anicillo</span>' : f.hawaiana ? '<span class="card-sub">También hawaiana</span>' : ""}
     </button></li>`).join("");
   // inclinación 3D hacia el cursor o el dedo
   m.grid.addEventListener("pointermove", e => {
@@ -84,6 +88,17 @@ async function loadStock(){
   updateOrder(); renderCart(); onStock();
 }
 
+/* círculos de "cómo lo quieres": cada uno enseña la textura de esa versión */
+const dabSrc = (f, t) => t === "solo" ? f.photos?.solo ?? f.photo : t === "hawa" ? f.photoHawa : DIPS[t].src;
+function paintDabs(box, f, on){
+  box.querySelectorAll(".dab").forEach(b => {
+    const { t } = b.dataset, src = t === "hawa" && !f.hawaiana ? "" : dabSrc(f, t);
+    b.hidden = t === "hawa" && !f.hawaiana;
+    b.setAttribute("aria-pressed", t === on);
+    const i = b.firstElementChild; i.className = f.photos ? `${t} choco` : t; i.style.backgroundImage = src ? `url("${src}")` : "";
+  });
+}
+
 const dlg = $("#dlg");
 let editing = null, opener = null, menu = MENUS[0], cur = 0, state = pick("choco");
 
@@ -100,7 +115,7 @@ const rain = key => `<span class="rain" aria-hidden="true">${Array.from({ length
 /* sin producto no se puede pedir */
 function updateOrder(){
   const no = isOut(menu.items[cur]);
-  $("#dOut").hidden = !no; $("#dAdd").hidden = no || !CONFIG.whatsapp;
+  $("#dOut").hidden = !no; $("#dAdd").hidden = no || !CAN_ORDER;
   $("#dArt").classList.toggle("out", no);
 }
 function updatePrice(){
@@ -110,13 +125,12 @@ function updatePrice(){
   $("#dPrice").textContent = money(menu.price(state, menu.P, f));
   $("#dCombo").textContent = comboText(f.name, state);
   updateOrder();
-  dlg.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.t === state.key));
+  paintDabs(dlg, f, state.key);
 }
 function openItem(m, i, from, key = "choco", edit = null){
   const f = m.items[i];
   menu = m; cur = i; opener = from; state = pick(key); editing = edit;
   $("#dAdd").textContent = edit ? "Guardar cambio" : "Agregar a mi pedido";
-  dlg.querySelectorAll(".chip").forEach(c => c.hidden = c.dataset.t === "hawa" && !f.hawaiana);
   $("#dHint").textContent = m.hint(f);
   dlg.style.setProperty("--s", f.s);
   $("#dName").textContent = f.name;
@@ -152,7 +166,7 @@ function renderCart(){
     </li>`).join("");
   $("#cartTotal").textContent = money(total(ok));
   $("#cartLabel").textContent = n ? `Pedido ${money(total(ok))}` : "Mi pedido";
-  $("#cartSend").disabled = !ok.length;
+  form.querySelectorAll("[type=submit]").forEach(b => b.disabled = !ok.length);
 }
 function addToCart(id, d){
   cart[id] = (cart[id] || 0) + d;
@@ -170,12 +184,15 @@ $("#dAdd").addEventListener("click", () => {
     opener = $(`#lines [data-id="${id}"] .edit`);   // la lista se volvió a dibujar: el foco vuelve al producto editado
     return hide(dlg);
   }
-  addToCart(id, 1);
   hide(dlg);
-  const t = $("#toast"); t.textContent = `Agregado: ${comboText(f.name, state)}`; t.classList.add("on");
+  added(id, comboText(f.name, state));
+});
+function added(id, text){
+  addToCart(id, 1);
+  const t = $("#toast"); t.textContent = `Agregado: ${text}`; t.classList.add("on");
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600);
   if (!reduce.matches) $("#cartN").animate?.([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 350, easing: "ease-out" });
-});
+}
 $("#cartOpen").addEventListener("click", () => { $("#toast").classList.remove("on"); show(cartDlg); $("#cartTitle").focus(); });
 cartDlg.addEventListener("click", e => {
   if (e.target === cartDlg || e.target.closest("[data-close]")) return hide(cartDlg);
@@ -193,50 +210,48 @@ cartDlg.addEventListener("click", e => {
   ($(`#lines [data-id="${id}"] [data-d="${d}"]:enabled`) || $(`#lines [data-id="${id}"] [data-d]:enabled`) || $("#cartTitle")).focus();
 });
 $("#cartClear").addEventListener("click", () => { cart = {}; saveCart(); $("#cartTitle").focus(); });
-/* el ejemplo en gris cambia según el lugar */
-const WHERE = { Golan: "la garita o portón blanco", Guadalupana: "oficinas, afuera de Bantrab", "Otro lugar": "colonia y una referencia" };
-form.addEventListener("change", () => { form.where.placeholder = `Ej.: ${WHERE[form.place.value] || WHERE.Golan}`; });
 form.addEventListener("submit", e => {
   e.preventDefault();
-  window.open(waLink(CONFIG.whatsapp, orderText(cartLines().filter(l => !l.out), form.place.value, form.where.value.trim())), "_blank", "noopener");
+  if (HERE) return openTicket();
+  window.open(waLink(CONFIG.whatsapp, orderText(cartLines().filter(l => !l.out), form.where.value.trim())), "_blank", "noopener");
 });
+/* pantalla para enseñar en el mostrador */
+const ticket = $("#ticket");
+function openTicket(){
+  const lines = cartLines().filter(l => !l.out);
+  $("#tName").textContent = form.who.value.trim();
+  $("#tLines").innerHTML = lines.map(l => `<li><b>${l.qty}</b> ${esc(l.text)}</li>`).join("");
+  $("#tTotal").textContent = money(total(lines));
+  $("#tTime").textContent = `Pedido a las ${new Date().toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit" })}`;
+  hide(cartDlg); show(ticket); $("#tName").focus();
+}
+$("#tDone").addEventListener("click", () => { cart = {}; saveCart(); form.reset(); hide(ticket); scrollTo(0, 0); });
+$("#tEdit").addEventListener("click", () => { hide(ticket); show(cartDlg); });
 renderCart();
 
 /* =========================================================
    2) MOVIMIENTO — si algo falla aquí, el menú sigue usable
    ========================================================= */
 try {
-  /* logo vivo: cada pieza en su propio <g>, para moverla sin tocar la posición que trae dibujada */
-  const wrap = (el, cls, i) => {
-    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.setAttribute("class", `lg ${cls}`); g.style.setProperty("--i", i); g.append(el);
-    return g;
-  };
-  document.querySelectorAll('use[href="#logo"]').forEach(u => u.replaceWith(...[...$("#logo").cloneNode(true).children].map((el, i) =>
-    el.localName === "text" ? el : wrap(el, el.getAttribute("href") === "#sk" ? "lg-stick" : "lg-bit", i))));
-  // las letras se separan con la fuente ya cargada, para que cada una quede en su lugar exacto
-  document.fonts && document.fonts.load("700 156px Fredoka").then(ok => ok.length && document.querySelectorAll(".brand text, .end-mark text").forEach(t => {
-    const chars = [...t.textContent], xs = chars.map((_, i) => t.getStartPositionOfChar(i).x);
-    t.replaceWith(...chars.map((ch, i) => {
-      const c = t.cloneNode(); c.textContent = ch; c.setAttribute("x", xs[i]); c.setAttribute("text-anchor", "start");
-      return wrap(c, "lg-letter", i);
-    }));
-  }));
+  /* logo vivo: dentro de <use> el CSS no alcanza a las piezas; se copian para poder moverlas */
+  document.querySelectorAll('use[href="#logo"]').forEach(u => u.replaceWith(...$("#logo").cloneNode(true).childNodes));
 
   const logo = $(".top"), ring = $("#ring"), scene = $("#ringScene"), now = () => performance.now(), AUTO = 3200;
   /* en el teléfono no avanza solo: cambiaría de sabor justo cuando el dedo va a tocar */
   const touch = matchMedia("(pointer: coarse), (max-width: 767px)"), auto = () => !reduce.matches && !touch.matches;
-  let cards = [], key = "helados";
+  let cards = [], key = "chocos";
+  const opts = {};   // opción elegida de cada producto de la portada
+  const ringMenu = () => MENUS[key === "chocos" ? 1 : 0], optOf = i => opts[key + RING[i].key] || "solo";
   let pos = 0, cw = 0, active = -1, tween = null, drag = null, idleUntil = 0, nextAuto = 0, raf = 0, last = 0, heroOn = true;
 
   function buildRing(k){
     key = k; RING = RINGS[k]; N = RING.length;
-    ring.innerHTML = RING.map(([f, art], i) => `<div class="ring-card" data-i="${i}" style="--s:${f.s};--k:${f.k}">
-      ${art(f, `g${k}${i}`, true)}</div>`).join("");
+    ring.innerHTML = RING.map((f, i) => `<div class="ring-card" data-i="${i}" style="--s:${f.s};--k:${f.k}">
+      ${ringMenu().art(f, `g${k}${i}`, true, pick(optOf(i)))}</div>`).join("");
     cards = [...ring.children];
     ring.insertAdjacentHTML("beforeend", `<div class="orbit">${Array.from({ length: 10 }, (_, i) =>
       `<i style="--a:${i * 36}deg;--y:${(((i * 7) % 11) / 10 - .5).toFixed(2)};--r:${(i * 53) % 180}deg;--cc:${RAIN.anis[0][i % 5]}"></i>`).join("")}</div>`);
-    pos = Math.max(0, RING.findIndex(([f]) => f.photo)); tween = null; active = -1;   // abre con una foto real
+    pos = 0; tween = null; active = -1;
     idleUntil = nextAuto = now() + AUTO;
   }
 
@@ -252,9 +267,10 @@ try {
   }
 
   function paintStock(){
-    const f = RING[active][0];
-    $("#nowPrice").textContent = isOut(f) ? NO : key === "chocos" ? money(chocoPrice({}, CONFIG.chocoPrices, f)) : "Desde " + money(CONFIG.prices.base);
-    cards.forEach((c, i) => c.classList.toggle("out", isOut(RING[i][0])));
+    const f = RING[active], m = ringMenu(), no = isOut(f);
+    $("#nowPrice").textContent = no ? NO : money(m.price(pick(optOf(active)), m.P, f));
+    $("#heroAdd").hidden = !CAN_ORDER; $("#heroAdd").disabled = no;
+    cards.forEach((c, i) => c.classList.toggle("out", isOut(RING[i])));
   }
   onStock = paintStock;
 
@@ -267,18 +283,18 @@ try {
     // al girar, el destino se activa desde el principio: su vuelta y el giro van juntos
     const i = activeIndex(tween ? tween.to : pos, N), still = !tween && !drag;
     logo.classList.toggle("still", !still);   // el logo es SVG: si se mueve a la vez, se traba
-    if (still) root.style.setProperty("--panel", RING[i][0].s);   // recalcula toda la página: solo en reposo
+    if (still) root.style.setProperty("--panel", RING[i].s);   // recalcula toda la página: solo en reposo
     if (i !== active){
       active = i;
-      const name = RING[i][0].name, meta = $(".now-meta");
+      const name = RING[i].name, meta = $(".now-meta");
       $("#flavorName").textContent = name;
       paintStock();
       $("#flavorLetters").innerHTML = [...name].map((ch, k) => `<span style="--i:${k}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
       meta.classList.remove("swap"); void meta.offsetWidth; meta.classList.add("swap");   // reinicia la animación
       $("#stage").style.setProperty("--len", name.length);
-      wave(RING[i][0].s);
+      wave(RING[i].s);
       cards.forEach((c, j) => c.classList.toggle("on", j === i));
-      $("#ringList").lastElementChild.hidden = !RING[i][0].hawaiana;
+      paintDabs($("#ringList"), RING[i], optOf(i));
     }
   }
   const moving = () => heroOn && (tween || drag || auto());
@@ -312,10 +328,44 @@ try {
   $("#ringPick").addEventListener("change", e => { buildRing(e.target.value); drawRing(); kick(); });
   $("#ringPrev").onclick = () => step(-1);
   $("#ringNext").onclick = () => step(1);
-  $("#ringList").addEventListener("click", e => { const b = e.target.closest(".ring-chip"); if (b) openItem(MENUS[key === "chocos" ? 1 : 0], active, b, b.dataset.t); });
+  $("#ringList").addEventListener("click", e => { const b = e.target.closest(".dab"); if (b){ touched = true; choose(b.dataset.t); } });
+
+  /* baño: la versión nueva cubre a la anterior con un borde que ondula (los chocos desde la punta, los vasos desde abajo) */
+  function choose(t){
+    const i = active, f = RING[i]; if (t === optOf(i)) return;
+    opts[key + f.key] = t; idleUntil = now() + 8000;
+    paintDabs($("#ringList"), f, t); paintStock();
+    const card = cards[i], html = ringMenu().art(f, `g${key}${i}`, true, pick(t)), box = card.querySelector(".photo"), tmp = document.createElement("div");
+    tmp.innerHTML = html; const over = tmp.querySelector(".photo img");
+    if (!box || !over || reduce.matches){ card.innerHTML = html; return; }
+    box.querySelectorAll("img:not(:last-of-type)").forEach(el => el.remove());   // si aún se bañaba, se queda lo último
+    const under = box.querySelector("img"), up = key === "helados"; under.style.clipPath = ""; over.style.clipPath = "inset(0 0 100% 0)"; box.append(over);
+    const pour = () => { const t0 = now();
+      (function frame(n){
+        if (!over.isConnected || !under.isConnected) return;
+        const v = clamp((n - t0) / 900), e = 1 - (1 - v) ** 3, edge = [];
+        for (let x = 100; x >= 0; x -= 5) edge.push(`${x}% ${((up ? 1 - e : e) * 124 - 12 + Math.sin(x / 9 + v * 7) * 3.5 + Math.sin(x / 4) * 2).toFixed(1)}%`);
+        const top = `polygon(-20% -20%,120% -20%,120% 0%,${edge},-20% 0%)`, low = `polygon(-20% 120%,120% 120%,120% 100%,${edge},-20% 100%)`;
+        over.style.clipPath = up ? low : top; under.style.clipPath = up ? top : low;
+        if (v < 1) return requestAnimationFrame(frame);
+        over.style.clipPath = ""; under.remove();
+      })(t0); };
+    over.decode().then(pour, pour);
+  }
+  let touched = false;
+  $("#heroAdd").addEventListener("click", () => {
+    const m = ringMenu(), f = RING[active], t = optOf(active), img = cards[active].querySelector("img:last-of-type");
+    touched = true; idleUntil = now() + 8000;
+    added(`${MENUS.indexOf(m)}:${f.key}:${t}`, comboText(f.name, pick(t)));
+    if (reduce.matches || !img || !img.animate) return;
+    // una copia del producto vuela hasta "Mi pedido"
+    const a = cards[active].getBoundingClientRect(), b = $("#cartOpen").getBoundingClientRect(), c = document.body.appendChild(img.cloneNode());
+    c.className = "flying"; c.alt = ""; c.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
+    c.animate([{ transform: "none" }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.1) rotate(40deg)`, opacity: .6 }], { duration: 600, easing: "cubic-bezier(.5,0,.7,.4)" }).onfinish = () => c.remove();
+  });
 
   scene.addEventListener("pointerdown", e => {
-    drag = { x: e.clientX, p: pos, moved: false }; tween = null;
+    drag = { x: e.clientX, p: pos, moved: false }; tween = null; touched = true;
     scene.setPointerCapture(e.pointerId); kick();
   });
   scene.addEventListener("pointermove", e => {
@@ -333,64 +383,30 @@ try {
     const c = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains("ring-card"));
     if (!c) return goTo(Math.round(pos));
     const i = +c.dataset.i;
-    if (i === active){ openItem(MENUS[key === "chocos" ? 1 : 0], i, $("#heroCta")); goTo(Math.round(pos)); }
+    if (i === active){ openItem(ringMenu(), i, $("#heroAdd"), optOf(i)); goTo(Math.round(pos)); }
     else jump(i);
   });
   scene.addEventListener("pointercancel", () => { if (drag){ drag = null; goTo(Math.round(pos)); } });
 
-  /* partículas del panel: gotitas, cristalitos y confeti */
-  const conf = ["#FFD6E0","#FFE0CC","#FFF3C4","#CDEFE0","#D4EAFB","#E3D4F5"];
-  $("#drops").innerHTML = Array.from({ length: 12 }, (_, i) => {
-    const kind = ["", "cr", "cf"][i % 3];
-    return `<span class="drop ${kind}" style="--x:${(i * 37) % 100}%;--z:${6 + (i * 7) % 12}px;--d:${9 + (i * 5) % 8}s;--dl:-${(i * 1.3).toFixed(1)}s;--dx:${((i % 5) - 2) * 18}px;--cc:${conf[i % 6]}"></span>`;
-  }).join("");
-
   /* secciones visibles: solo ellas se animan */
-  const burst = $("#burst"), hero = $("#top"), end = $("#pedido");
+  const hero = $("#top"), end = $("#pedido");
   if ("IntersectionObserver" in window){
     new IntersectionObserver(es => es.forEach(e => {
       e.target.classList.toggle("live", e.isIntersecting);
       if (e.target === hero){ heroOn = e.isIntersecting; kick(); }
     })).observe(hero);
     const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "-1px" });   // -1px: tocar el borde no es verse
-    live.observe(burst); live.observe(end);
+    live.observe(end);
     document.querySelectorAll(".menu").forEach(m => live.observe(m));
     // las tarjetas entran cuando llegan a la pantalla
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.remove("wait"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
     document.querySelectorAll(".grid li").forEach(li => { li.classList.add("wait"); seen.observe(li); });
-  } else [hero, burst, end].forEach(el => el.classList.add("live"));
-
-  /* scroll: panel que se expande y productos que llegan volando */
-  const panel = $("#burstPanel"), phrase = $("#burstPhrase");
-  const flies = [...document.querySelectorAll(".fly")].map(el => [el, el.dataset.to.split(",").map(Number)]);
-  let burstTop = 0, burstRange = 1, ticking = false;
-
-  function onScroll(){
-    ticking = false;
-    const y = scrollY, W = innerWidth, H = innerHeight, still = reduce.matches;
-    // panel: del tamaño de una tarjeta a pantalla completa (esquinas fuera de la pantalla al final)
-    const p = clamp((y - burstTop) / (burstRange * .6)), e = still ? 1 : 1 - (1 - p) ** 3;
-    const sx = cw / (W + 240), sy = cw * 1.38 / (H + 240);
-    panel.style.transform = `scale(${sx + (1 - sx) * e},${sy + (1 - sy) * e})`;
-    const o = still ? 1 : clamp((p - .55) / .35);
-    phrase.style.opacity = o;
-    phrase.style.transform = `translate3d(0,${(1 - o) * 24}px,0)`;
-    // los productos vienen del fondo girando hasta las esquinas, cada uno un poco después
-    flies.forEach(([el, [x, y, r]], i) => {
-      const q = still ? 1 : clamp((p - .25 - i * .07) / .5), k = 1 - (1 - q) ** 3;
-      el.style.opacity = clamp(q * 3);
-      el.style.transform = `translate3d(${x * k * W / 100}px,${y * k * H / 100}px,${(k - 1) * 1600}px) rotateY(${(1 - k) * 260}deg) rotate(${r}deg)`;
-    });
-  }
-  addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  } else [hero, end].forEach(el => el.classList.add("live"));
 
   function layout(){
     cw = fitCard(innerWidth, scene.clientHeight);
     root.style.setProperty("--c", cw + "px");
     drawRing();
-    burstTop = burst.getBoundingClientRect().top + scrollY;
-    burstRange = burst.offsetHeight - innerHeight;
-    onScroll();
   }
 
   touch.addEventListener && touch.addEventListener("change", kick);
@@ -399,7 +415,9 @@ try {
   if ("ResizeObserver" in window) new ResizeObserver(() => layout()).observe(scene);
   reduce.addEventListener && reduce.addEventListener("change", () => { layout(); kick(); });
   document.fonts && document.fonts.ready.then(layout);
-  buildRing("helados"); layout(); kick();
+  buildRing("chocos"); layout(); kick();
+  /* al abrir, una sola vez: el chocobanano entra solo y se baña de chocolate (cuesta lo mismo) */
+  if (!reduce.matches) setTimeout(() => { if (!touched && key === "chocos" && active === 0 && heroOn && !tween && RING[0].extra === 0) choose("choco"); }, 1500);
 } catch (err) {
   console.error("Animación desactivada:", err);
 }

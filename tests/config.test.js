@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CONFIG, FLAVORS } from "../menu/js/config.js";
+import { CONFIG, FLAVORS, CHOCOS } from "../menu/js/config.js";
 import { contrast } from "./helpers.js";
 
 test("contrast: negro/blanco ≈ 21 y color idéntico = 1", () => {
@@ -22,7 +22,7 @@ test("claves únicas, colores hex y detalle válido", () => {
 });
 
 test("tinta y texto general con contraste >= 4.5 sobre su fondo pastel", () => {
-  for (const f of FLAVORS){
+  for (const f of [...FLAVORS, ...CHOCOS]){
     assert.ok(contrast(f.k, f.s) >= 4.5, `${f.key}: ${contrast(f.k, f.s).toFixed(2)}`);
     assert.ok(contrast("#3A2540", f.s) >= 4.5, `ink/${f.key}`);
     assert.ok(contrast("#5B4560", f.s) >= 4.5, `ink2/${f.key}`);

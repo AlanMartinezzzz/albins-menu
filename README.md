@@ -1,6 +1,6 @@
 # Helados — proyecto
 
-Mini empresa de helados de vaso. Por ahora el foco es el **menú digital con QR**: una sola página animada (carrusel coverflow de helados y chocos, panel que se expande, cuadrícula de sabores y diálogo de detalle).
+Mini empresa de helados de vaso. Por ahora el foco es el **menú digital con QR**: una sola página animada (carrusel coverflow de helados y chocos, cuadrícula de sabores y diálogo de detalle).
 
 ## Orden de carpetas
 
@@ -47,14 +47,14 @@ Pruebas: `npm test`
 
 ## Cómo está armada la página
 
-1. **Portada**: carrusel con selector Helados / Chocos (11 vasos o 7 chocos): en computadora avanza solo (en el teléfono no, para no cambiar justo al tocar) y se arrastra o se mueve con flechas; muestra el nombre gigante, el precio y las opciones (Solo, Chocolate, Manía, Anicillo y, en Piña y Mango, Hawaiana), que abren el producto del centro ya con esa opción. Tocar el producto también abre su detalle.
-2. **Panel**: al bajar, una tarjeta del color del sabor activo crece hasta llenar la pantalla, con partículas de hielo y confeti.
-3. **Menú**: cuadrícula con los 11 sabores (2 columnas en celular, 3 en tableta, 4 en computadora), centrada. Cada vaso se ve solo con su precio; al tocarlo abre con chocolate y las opciones Solo, Chocolate, Manía, Anicillo (y Hawaiana en Piña y Mango), que cambian la imagen y el precio (Escape o ✕ para cerrar).
-4. **Chocos**: misma cuadrícula y forma de elegir: cada choco se ve solo y, al tocarlo, abre con chocolate y cuatro opciones (Solo, Chocolate, Manía, Anicillo) que cambian la imagen y el precio. La portada tiene botones "Ver helados" y "Ver chocos".
-5. **Barra fija** abajo (Helados, Chocos, Mi pedido): lleva a cada sección desde cualquier parte.
-   **Mi pedido**: junta varios productos con cantidades, es solo a domicilio: pregunta de dónde pide (Golan, Guadalupana u otro lugar; se cambian en `menu/index.html`) y en dónde se lo entregan (los ejemplos en gris están en `WHERE`, en `menu/js/app.js`), deja editar o eliminar cada producto y abre WhatsApp con todo escrito. No cobra ni guarda nada en internet. Pendiente: costo de envío, zonas y compra mínima.
+1. **Portada**: carrusel con selector Chocos / Helados (abre en Chocos, con el Chocobanano): en computadora avanza solo (en el teléfono no) y se arrastra o se mueve con flechas. Los círculos (Solo, Chocolate, Manía, Anicillo y, en Piña y Mango, Hawaiana) bañan el producto ahí mismo y cambian el precio; "Agregar a mi pedido" lo agrega sin salir. Tocar el producto abre su detalle.
+2. **Chocos**: cuadrícula con el Chocobanano en grande (`star` en `config.js`). Cada choco se ve solo con su precio; al tocarlo abre con chocolate y las mismas opciones (Escape o ✕ para cerrar).
+3. **Helados**: misma cuadrícula y forma de elegir, con los 11 sabores.
+4. **Pedido desde la pared**: con `?aqui=1` en el enlace no hay WhatsApp ni entrega; el cliente escribe su nombre y enseña la pantalla con su pedido y el total. El pedido no le llega a nadie: hay que ver su teléfono.
+5. **Barra fija** abajo (Chocos, Helados, Mi pedido): lleva a cada sección desde cualquier parte.
+   **Mi pedido**: junta varios productos con cantidades, es solo a domicilio: pregunta en dónde se lo entregan (un solo cuadro: colonia y una referencia, sirve para cualquier lugar), deja editar o eliminar cada producto y abre WhatsApp con todo escrito. No cobra ni guarda nada en internet. Pendiente: costo de envío, zonas y compra mínima.
 6. **Cierre**: cómo pedir (cuando se llene), logo animado, "Helados cremosos y chocobananos artesanales", WhatsApp, "Volver arriba", avisos y crédito.
 
-Estilo heladería: al cambiar de sabor una ola de su color cubre la portada, con el nombre gigante detrás del producto y chispas de anicillo en órbita 3D, productos que llegan volando en el panel, bordes que se derriten entre secciones y lluvia de chocolate, manía, anicillo o limón y pepita al elegir una opción.
+Estilo heladería: al cambiar de sabor una ola de su color cubre la portada, con el nombre gigante detrás del producto y chispas de anicillo en órbita 3D, bordes que se derriten entre secciones y lluvia de chocolate, manía, anicillo o limón y pepita al elegir una opción.
 
 Con "reducir movimiento" activado no hay giro automático ni partículas, y todo se maneja con flechas. Si la parte animada falla, el menú y los diálogos siguen funcionando.

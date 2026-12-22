@@ -15,7 +15,7 @@ test("editar conserva cantidad y lugar; si ya estaba, se juntan", () => {
   assert.deepEqual(swap({ a: 2 }, "a", "a"), { a: 2 });
 });
 test("el mensaje lleva productos, total, entrega y lugar", () => {
-  assert.equal(orderText(L, "Guadalupana", "las oficinas"), [
+  assert.equal(orderText(L, "Guadalupana, las oficinas"), [
     "¡Hola! Quiero hacer este pedido:", "", "• 2 x Fresa · chocolate = Q9.00", "• 3 x Chocobanano · solo = Q9.00", "",
     "Total de productos: Q18.00", "Entrega a domicilio: Guadalupana, las oficinas", "Estaré pendiente para salir a recibirlo."].join("\n"));
 });
