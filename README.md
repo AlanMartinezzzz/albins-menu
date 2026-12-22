@@ -47,7 +47,7 @@ Pruebas: `npm test`
 
 ## Cómo está armada la página
 
-1. **Portada**: carrusel con selector Chocos / Helados (abre en Chocos, con el Chocobanano): en computadora avanza solo (en el teléfono no) y se arrastra o se mueve con flechas. "Agregar a mi pedido" (o tocar el producto) pregunta "¿Cómo lo quieres?": solo, con chocolate, con manía, con anicillo y, en Piña y Mango, hawaiana, cada una con foto y precio. Tocar una ya la agrega: así nadie pide sin escoger.
+1. **Portada**: carrusel con selector Chocos / Helados (abre en Chocos, con el Chocobanano): cambia solo cada 4.5 segundos (espera 10 si el cliente lo usa) y se arrastra o se mueve con flechas. "Agregar a mi pedido" (o tocar el producto) pregunta "¿Cómo lo quieres?": solo, con chocolate, con manía, con anicillo y, en Piña y Mango, hawaiana, cada una con foto, precio y su cuenta con − y +. Se piden varias de una vez y se cierra con "Listo": cada uno cae en la bolsa y la barra enseña lo agregado con "Ver pedido".
 2. **Chocos**: cuadrícula con el Chocobanano en grande, solo y bañado (`star` en `config.js` es la frase que lleva). Cada choco se ve solo con su precio; al tocarlo hace la misma pregunta (Escape o ✕ para cerrar).
 3. **Helados**: misma cuadrícula y forma de elegir, con los 11 sabores; el Oreo va de primero y en grande (`star`). Cada vaso lleva al pie a lo que sabe (`ing` en `config.js`, imágenes de referencia hechas con IA).
 4. **Pedido desde la pared**: con `?aqui=1` en el enlace no hay WhatsApp ni entrega; el cliente escribe su nombre y enseña la pantalla con su pedido y el total. El pedido no le llega a nadie: hay que ver su teléfono.

@@ -206,29 +206,34 @@ li:not(.star) .card-art{scale:1.06}
   display:grid;place-items:center;cursor:pointer}
 .dlg-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .dlg-art{position:relative;overflow:hidden;perspective:700px;background:var(--s);padding:24px 24px 8px;display:grid;place-items:center}
-.dlg-art svg,.dlg-art .photo{width:auto;height:clamp(70px,100svh - 230px - var(--n,4)*72px,300px)}
+.dlg-art svg,.dlg-art .photo{width:auto;height:clamp(70px,100svh - 300px - var(--n,4)*72px,300px)}
 .dlg-art .photo{margin-bottom:12px;animation:spin3 .75s cubic-bezier(.2,.8,.3,1.15)}
 @keyframes spin3{from{transform:rotateY(-200deg) scale(.6)}}
 .dlg-info{padding:20px 24px 26px}
 .dlg-info h2{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.02em}
 #dCopy{margin:8px 0 0;font:500 19px/1.3 var(--ft);color:var(--ink2)}
 .dlg-info p{margin-top:0}
-/* ¿Cómo lo quieres?: un botón por opción, con foto, precio y un + que dice "tócame" */
+/* ¿Cómo lo quieres?: un renglón por opción, con foto, precio y su cuenta */
 .how{margin:0;font:600 22px/1.1 var(--ft)}
 .dlg .how{margin-top:16px}
 .ops{display:grid;gap:8px;margin-top:12px}
 .ops[hidden],.how[hidden]{display:none}
-.op{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:5px 52px 5px 6px;border:0;border-radius:18px;background:#fff;color:var(--ink);
+.op{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:5px 8px 5px 6px;border:0;border-radius:18px;background:#fff;color:var(--ink);
   box-shadow:0 3px 0 rgba(58,37,64,.22);text-align:left;cursor:pointer;font:600 19px/1.15 var(--ft)}
 .op small{display:block;margin-top:2px;font-size:17px;font-weight:500}
 .op-art{flex:none;width:54px;height:54px;border-radius:13px;background:var(--s);overflow:hidden}
 .op-art .photo,.op-art svg{display:block;width:100%;height:auto}
-.op::after{content:"+";position:absolute;right:12px;top:calc(50% - 16px);width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--cream);font:600 24px/30px var(--ft);text-align:center}
-.op[aria-current]{outline:3px solid var(--ink)}
-.op[aria-current]::after{content:"✓";font-size:18px;line-height:32px}
-.op:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(58,37,64,.22)}
-.op:disabled{cursor:default}
-.op:disabled::after{content:none}
+.op-name{flex:1;min-width:0}
+/* sin escoger solo se ve el +; al tocarlo aparecen la cuenta y el − */
+.op .qty button{border:0;background:#F0EAF2}
+.op .qty [data-d="1"]{background:var(--ink);color:var(--cream)}
+.op:not(.has) .qty :not([data-d="1"]){display:none}
+.op.has{outline:3px solid var(--ink);outline-offset:-3px}
+.op.has .qty b{font-size:22px}
+/* siempre a la vista, aunque las opciones no quepan */
+.done{position:sticky;bottom:12px;width:100%;margin-top:14px;border:0;cursor:pointer;background:#FFD447;color:var(--ink);box-shadow:0 0 0 12px var(--cream)}
+.done[hidden]{display:none}
+.done:disabled{background:#ECE8EE;cursor:default}
 .hint{font:500 16px var(--ft)}
 .total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 0 0;color:var(--ink2)}
 .total b{font:700 42px/1 var(--ft);color:var(--ink)}
@@ -237,7 +242,7 @@ li:not(.star) .card-art{scale:1.06}
   .dlg-art{padding:28px 16px}
   .dlg-art svg{width:100%;height:auto}
   .dlg-art .photo{width:100%;height:auto}
-  .dlg-info{padding:36px 28px 28px} .op{padding-right:48px;font-size:18px}
+  .dlg-info{padding:36px 28px 28px} .op{font-size:18px}
 }
 
 /* en el teléfono las ventanas salen desde abajo, cerca del pulgar */
@@ -270,11 +275,23 @@ li:not(.star) .card-art{scale:1.06}
 .bar a:active{background:var(--rose)}
 @media (hover:hover){.bar a:hover{background:var(--rose)}}
 .bar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-height:680px){.hero{--logo:140px;gap:4px}.top{--logo:140px}}
-@media (max-height:600px){#dCopy{display:none} .op{min-height:54px;font-size:17px}.op small{font-size:15px;margin:0}.op-art{width:44px;height:44px}.dlg-art{padding-top:12px}.dlg .how{margin-top:10px}.ops{gap:6px;margin-top:8px}.ring{translate:0 -6px}}   /* el vaso no pisa el precio */
+@media (max-height:680px){.hero{--logo:140px;gap:4px}.top{--logo:140px}
+  .op{min-height:54px;padding-block:3px;font-size:17px;line-height:1.05}.op small{font-size:15px;margin:0}.op-art{width:44px;height:44px}.dlg-art{padding-top:12px}.dlg .how{margin-top:10px}.ops{gap:6px;margin-top:8px} .dlg-info{padding-top:14px}.dlg-info h2{font-size:38px}.dlg-art .photo{margin-bottom:0}}
+@media (max-height:600px){#dCopy{display:none} .ring{translate:0 -6px}}   /* el vaso no pisa el precio */
 @media (max-height:480px){.bar a,.bar button{flex-direction:row;gap:8px;min-height:44px}.bar .bar-cart b{left:4px}}   /* teléfono acostado: la barra tapa menos */
 .bar .bar-cart{background:var(--ink);color:var(--cream)}
 .bar-cart b{position:absolute;top:2px;left:calc(50% + 6px);min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#FFD447;color:var(--ink);font:700 14px/22px var(--ft)}
+/* lo recién agregado: la bolsa se abre sobre la barra y no tapa el botón de agregar */
+.bar .peek{position:absolute;inset:5px;z-index:1;flex-direction:row;justify-content:flex-start;gap:10px;padding:0 6px 0 8px;background:var(--ink);color:var(--cream);text-align:left;animation:abre .45s cubic-bezier(.2,.85,.25,1)}
+@keyframes abre{from{clip-path:inset(0 0 0 68% round 21px)}to{clip-path:inset(0 round 21px)}}
+#peekArt{display:flex;flex:none}
+#peekArt span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);background:var(--s);overflow:hidden}
+#peekArt span+span{margin-left:-28px}
+#peekArt .photo{width:44px}
+#peekArt svg{width:30px;height:38px}
+#peekText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+#peekText small{display:block;margin-top:2px;font-size:14px;font-weight:500}
+.peek-go{flex:none;padding:12px 14px;border-radius:99px;background:#FFD447;color:var(--ink);font-size:15px}
 .dlg .wa{width:100%;margin-top:14px;border:0;cursor:pointer}
 
 /* ---------- pedido ---------- */
@@ -309,7 +326,7 @@ li:not(.star) .card-art{scale:1.06}
 .cart .wait{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--butter);color:var(--ink);font:500 16px/1.35 var(--ft)}
 .wait b{display:block;font:600 18px/1.25 var(--ft);margin-bottom:2px}
 /* teléfonos angostos: sin la foto, el nombre no choca con los botones */
-@media (max-width:350px){.line-art{display:none} li:not(.star) .card-sub{font-size:12.5px;white-space:nowrap}}
+@media (max-width:350px){#peekArt span+span{display:none} #peekText{font-size:15px} .peek-go{padding-inline:10px;font-size:14px} .op.has .op-art{display:none}.op.has{padding-left:14px}.line-art{display:none} li:not(.star) .card-sub{font-size:12.5px;white-space:nowrap}}
 .clear{display:block;min-height:44px;margin:8px auto -10px;padding:0 16px;border:0;background:none;color:var(--ink2);font:600 16px var(--ft);text-decoration:underline;cursor:pointer}
 
 /* pedido desde la pared: pantalla completa para enseñar */
@@ -348,7 +365,7 @@ li:not(.star) .card-art{scale:1.06}
   html{scroll-behavior:auto}
   .menu.live::before,.menu.live::after,.dlg-art .photo,.cart h2::after{animation:none}
   .grid li.wait{opacity:1}
-  .lg{animation:none!important}
+  .lg,.bar .peek{animation:none!important}
   .toast,.card,.cta,.wa,.arrow,.opt{transition:none}
   .ring-card.on .photo,.ring-card.on svg,.letters span,.now-meta.swap{animation:none}
   .grid li,.card .card-art svg,.card .card-art img,.back .photo{animation:none}

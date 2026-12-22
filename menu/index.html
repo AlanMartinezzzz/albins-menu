@@ -97,6 +97,7 @@
   <a href="#chocos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15V7a5 5 0 0 1 10 0v8zM12 15v7M7 10c2 2 3-1 5 0s3 1 5 0"/></svg>Chocos</a>
   <a href="#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-2 12H7zM4 9h16M12 9l1-7"/></svg>Helados</a>
   <button class="bar-cart" id="cartOpen" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 8a3.5 3.5 0 0 1 7 0"/></svg><span id="cartLabel">Mi pedido</span> <b id="cartN" hidden></b></button>
+  <div role="status"><button class="peek" id="peek" type="button" hidden><span id="peekArt" aria-hidden="true"></span><span id="peekText"></span><span class="peek-go">Ver pedido</span></button></div>
 </nav>
 <p class="toast" id="toast" role="status"></p>
 
@@ -108,6 +109,7 @@
     <p id="dCopy"></p>
     <p class="how" id="dHow">¿Cómo lo quieres?</p>
     <div class="ops" id="dOps" role="group" aria-labelledby="dHow"></div>
+    <button class="cta done" id="dDone" type="button" data-close><span id="dSum" aria-live="polite"></span></button>
     <p class="no-hay" id="dOut" hidden>Hoy no hay. ¡Prueba otro!</p>
   </div>
 </dialog>
