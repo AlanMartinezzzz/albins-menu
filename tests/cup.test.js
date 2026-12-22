@@ -3,19 +3,19 @@ import assert from "node:assert/strict";
 import { cupSVG, esc } from "../menu/js/cup.js";
 import { FLAVORS } from "../menu/js/config.js";
 
-const svg = cupSVG(FLAVORS[0], "t1");
-test("ids únicos por uid", () => { assert.match(svg, /id="ct1"/); assert.doesNotMatch(cupSVG(FLAVORS[0], "t2"), /id="ct1"/); });
-test("mismo sabor dibuja igual (semilla fija)", () => assert.equal(svg, cupSVG(FLAVORS[0], "t1")));
+const fresa = FLAVORS.find(f => f.key === "fresa"), svg = cupSVG(fresa, "t1");
+test("ids únicos por uid", () => { assert.match(svg, /id="ct1"/); assert.doesNotMatch(cupSVG(fresa, "t2"), /id="ct1"/); });
+test("mismo sabor dibuja igual (semilla fija)", () => assert.equal(svg, cupSVG(fresa, "t1")));
 test("etiqueta accesible", () => assert.match(svg, /aria-label="Vaso de helado de Fresa"/));
 test("versión decorativa oculta a lectores de pantalla", () => {
-  const d = cupSVG(FLAVORS[0], "t5", true);
+  const d = cupSVG(fresa, "t5", true);
   assert.match(d, /aria-hidden="true"/); assert.doesNotMatch(d, /aria-label/);
 });
 test("la paleta lleva el nombre del sabor", () => {
   for (const f of FLAVORS) assert.match(cupSVG(f, "p"), new RegExp(`>${esc(f.name)}</text>`), f.key);
 });
 test("escapa el nombre del sabor", () => {
-  const out = cupSVG({ ...FLAVORS[0], name: 'a"<i>&' }, "t4");
+  const out = cupSVG({ ...fresa, name: 'a"<i>&' }, "t4");
   assert.match(out, /aria-label="Vaso de helado de a&quot;&lt;i&gt;&amp;"/);
   assert.doesNotMatch(out, /<i>/);
 });

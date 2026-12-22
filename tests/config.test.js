@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { CONFIG, FLAVORS, CHOCOS } from "../menu/js/config.js";
 import { contrast } from "./helpers.js";
@@ -8,9 +9,9 @@ test("contrast: negro/blanco ≈ 21 y color idéntico = 1", () => {
   assert.equal(contrast("#777777", "#777777"), 1);
 });
 
-test("hay exactamente 11 sabores en el orden pedido", () => {
+test("hay exactamente 11 sabores en el orden pedido, con Oreo de primero", () => {
   assert.deepEqual(FLAVORS.map(f => f.name),
-    ["Fresa","Oreo","Vainilla","Coco","Piña","Frutas","Moca","Chocolate","Mango","Mora","Manía"]);
+    ["Oreo","Fresa","Vainilla","Coco","Piña","Frutas","Moca","Chocolate","Mango","Mora","Manía"]);
 });
 
 test("claves únicas, colores hex y detalle válido", () => {
@@ -36,4 +37,5 @@ test("Hawaiana solo en Piña y Mango", () =>
 test("foto real opcional: texto (vacío = dibujo)", () => {
   for (const f of FLAVORS) assert.ok(f.photo === undefined || typeof f.photo === "string", f.key);
   assert.ok(FLAVORS.every(f => f.photo), "los 11 sabores ya tienen foto");
+  for (const f of FLAVORS) assert.ok(existsSync(new URL(`../menu/${f.ing}`, import.meta.url)), `falta el ingrediente de ${f.key}`);
 });

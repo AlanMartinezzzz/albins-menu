@@ -3,7 +3,7 @@ import { cupSVG, esc } from "./cup.js";
 import { chocoSVG } from "./choco.js";
 import { photoHTML, chocoPhotoHTML, DIPS } from "./photo.js";
 import { fitCard, offset, activeIndex, snapPos, cover } from "./ring.js";
-import { pick, priceOf, chocoPrice, money, comboText, waLink } from "./pricing.js";
+import { pick, priceOf, chocoPrice, money, comboText, addText, waLink } from "./pricing.js";
 import { total, clean, swap, orderText } from "./cart.js";
 import { norm, soldOut, sheetCsv } from "./stock.js";
 
@@ -50,9 +50,11 @@ const MENUS = [
 MENUS.forEach((m, mi) => {
   m.grid.innerHTML = m.items.map((f, i) => `<li${f.star ? ' class="star"' : ""} style="--n:${i % 4}"><button class="card" type="button" data-i="${i}" style="--s:${f.s};--k:${f.k}">
       <span class="card-price">${money(m.price(m.st, m.P, f))}</span>
+      ${f.star ? `<span class="card-art back" aria-hidden="true">${["choco", "mani", "anis"].map(t => m.art(f, `m${mi}_${t}`, true, pick(t)).replace("<img ", '<img loading="lazy" ')).join("")}</span>` : ""}
       <span class="card-art">${m.art(f, `m${mi}_${i}`, true, m.st).replace("<img ", '<img loading="lazy" ')}</span>
+      ${f.ing ? `<img class="ing" src="${esc(f.ing)}" alt="" loading="lazy" decoding="async" draggable="false">` : ""}
       <span class="card-name">${esc(f.name)}</span>
-      ${f.star ? '<span class="card-sub">Solo, con chocolate, manía o anicillo</span>' : f.hawaiana ? '<span class="card-sub">También hawaiana</span>' : ""}
+      ${f.star ? `<span class="card-sub">${esc(f.star)}</span>` : f.hawaiana ? '<span class="card-sub">También hawaiana</span>' : ""}
     </button></li>`).join("");
   // inclinación 3D hacia el cursor o el dedo
   m.grid.addEventListener("pointermove", e => {
@@ -124,13 +126,13 @@ function updatePrice(){
   $("#dArt").classList.toggle("dip", state.choco);
   $("#dPrice").textContent = money(menu.price(state, menu.P, f));
   $("#dCombo").textContent = comboText(f.name, state);
+  $("#dAdd").textContent = editing ? "Guardar cambio" : addText(state.key);
   updateOrder();
   paintDabs(dlg, f, state.key);
 }
 function openItem(m, i, from, key = "choco", edit = null){
   const f = m.items[i];
   menu = m; cur = i; opener = from; state = pick(key); editing = edit;
-  $("#dAdd").textContent = edit ? "Guardar cambio" : "Agregar a mi pedido";
   $("#dHint").textContent = m.hint(f);
   dlg.style.setProperty("--s", f.s);
   $("#dName").textContent = f.name;
@@ -160,9 +162,8 @@ function renderCart(){
   $("#cartEmpty").hidden = lines.length > 0; $("#cartFull").hidden = !lines.length;
   $("#lines").innerHTML = lines.map((l, i) => `<li class="${l.out ? "out" : ""}" data-id="${l.id}">
       <span class="line-art" style="--s:${l.f.s}" aria-hidden="true">${l.m.art(l.f, `c${i}`, false, l.st)}</span>
-      <span class="line-name">${esc(l.f.name)}<small>${esc(l.text.slice(l.f.name.length + 3))}</small><small>${l.out ? NO : money(l.qty * l.price)}</small></span>
-      <span class="qty"><button type="button" data-d="-1" aria-label="Quitar un ${esc(l.text)}"${l.qty < 2 ? " disabled" : ""}>−</button><b>${l.qty}</b><button type="button" data-d="1" aria-label="Agregar otro ${esc(l.text)}"${l.out ? " disabled" : ""}>+</button></span>
-      <span class="line-do">${l.out ? "" : `<button class="edit" type="button" aria-label="Editar ${esc(l.text)}">Editar</button>`}<button class="del" type="button" aria-label="Eliminar ${esc(l.text)}">Eliminar</button></span>
+      <span class="line-name">${esc(l.f.name)}<small>${esc(l.text.slice(l.f.name.length + 3))}</small><small>${l.out ? NO : `${money(l.qty * l.price)} <button class="edit" type="button" aria-label="Editar ${esc(l.text)}">Editar</button>`}</small></span>
+      <span class="qty">${l.qty < 2 || l.out ? `<button class="del" type="button" aria-label="Eliminar ${esc(l.text)}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#trash"/></svg></button>` : `<button type="button" data-d="-1" aria-label="Quitar un ${esc(l.text)}">−</button>`}<b>${l.qty}</b><button type="button" data-d="1" aria-label="Agregar otro ${esc(l.text)}"${l.out ? " disabled" : ""}>+</button></span>
     </li>`).join("");
   $("#cartTotal").textContent = money(total(ok));
   $("#cartLabel").textContent = n ? `Pedido ${money(total(ok))}` : "Mi pedido";
@@ -187,10 +188,13 @@ $("#dAdd").addEventListener("click", () => {
   hide(dlg);
   added(id, comboText(f.name, state));
 });
+function say(text){
+  const t = $("#toast"); t.textContent = text; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600);
+}
 function added(id, text){
   addToCart(id, 1);
-  const t = $("#toast"); t.textContent = `Agregado: ${text}`; t.classList.add("on");
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600);
+  say(`Agregado: ${text}`);
   if (!reduce.matches) $("#cartN").animate?.([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 350, easing: "ease-out" });
 }
 $("#cartOpen").addEventListener("click", () => { $("#toast").classList.remove("on"); show(cartDlg); $("#cartTitle").focus(); });
@@ -206,26 +210,36 @@ cartDlg.addEventListener("click", e => {
   const b = e.target.closest("[data-d]"); if (!b) return;
   const { id } = b.closest("li").dataset, { d } = b.dataset;
   addToCart(id, +d);
-  // la lista se vuelve a dibujar: el foco regresa al mismo botón, o al "+" si el "−" ya llegó a 1 (solo "Eliminar" quita el producto)
+  // la lista se vuelve a dibujar: el foco regresa al mismo botón, o al "+" si el "−" ya llegó a 1 (ahí se vuelve bote de basura)
   ($(`#lines [data-id="${id}"] [data-d="${d}"]:enabled`) || $(`#lines [data-id="${id}"] [data-d]:enabled`) || $("#cartTitle")).focus();
 });
 $("#cartClear").addEventListener("click", () => { cart = {}; saveCart(); $("#cartTitle").focus(); });
 form.addEventListener("submit", e => {
   e.preventDefault();
   if (HERE) return openTicket();
-  window.open(waLink(CONFIG.whatsapp, orderText(cartLines().filter(l => !l.out), form.where.value.trim())), "_blank", "noopener");
+  const where = form.where.value.trim(), url = waLink(CONFIG.whatsapp, orderText(cartLines().filter(l => !l.out), where));
+  try { localStorage.setItem("donde", where); } catch {}
+  form.where.defaultValue = where;
+  $("#tAgain").href = url;
+  window.open(url, "_blank", "noopener");
+  openTicket();
 });
-/* pantalla para enseñar en el mostrador */
+/* la próxima vez ya aparece en dónde se lo entregaron (se guarda solo en su teléfono) */
+try { form.where.defaultValue = localStorage.getItem("donde") || ""; } catch {}
+/* última pantalla: en la pared se enseña en el mostrador; por WhatsApp recuerda que falta tocar enviar */
 const ticket = $("#ticket");
+if (!HERE){
+  ticket.classList.add("sent"); $("#tLead").textContent = "Falta un paso"; $("#tDone").textContent = "Ya lo envié"; $("#tAgain").hidden = false;
+}
 function openTicket(){
   const lines = cartLines().filter(l => !l.out);
-  $("#tName").textContent = form.who.value.trim();
+  $("#tName").textContent = HERE ? form.who.value.trim() : "Toca enviar en WhatsApp";
   $("#tLines").innerHTML = lines.map(l => `<li><b>${l.qty}</b> ${esc(l.text)}</li>`).join("");
   $("#tTotal").textContent = money(total(lines));
-  $("#tTime").textContent = `Pedido a las ${new Date().toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit" })}`;
+  $("#tTime").textContent = !HERE ? "Tu pedido nos llega cuando lo envíes. Por ahí seguimos hablando, para cualquier cosa." : `Pedido a las ${new Date().toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit" })}`;
   hide(cartDlg); show(ticket); $("#tName").focus();
 }
-$("#tDone").addEventListener("click", () => { cart = {}; saveCart(); form.reset(); hide(ticket); scrollTo(0, 0); });
+$("#tDone").addEventListener("click", () => { cart = {}; saveCart(); form.reset(); hide(ticket); scrollTo(0, 0); if (!HERE) say("¡Gracias! Seguimos por WhatsApp"); });
 $("#tEdit").addEventListener("click", () => { hide(ticket); show(cartDlg); });
 renderCart();
 
@@ -240,18 +254,18 @@ try {
   /* en el teléfono no avanza solo: cambiaría de sabor justo cuando el dedo va a tocar */
   const touch = matchMedia("(pointer: coarse), (max-width: 767px)"), auto = () => !reduce.matches && !touch.matches;
   let cards = [], key = "chocos";
-  const opts = {};   // opción elegida de cada producto de la portada
-  const ringMenu = () => MENUS[key === "chocos" ? 1 : 0], optOf = i => opts[key + RING[i].key] || "solo";
+  let opt = "solo";   // opción del producto del centro; los demás siempre se ven solos
+  const ringMenu = () => MENUS[key === "chocos" ? 1 : 0], optOf = i => i === active ? opt : "solo";
   let pos = 0, cw = 0, active = -1, tween = null, drag = null, idleUntil = 0, nextAuto = 0, raf = 0, last = 0, heroOn = true;
 
   function buildRing(k){
-    key = k; RING = RINGS[k]; N = RING.length;
+    key = k; RING = RINGS[k]; N = RING.length; active = -1; opt = "solo";
     ring.innerHTML = RING.map((f, i) => `<div class="ring-card" data-i="${i}" style="--s:${f.s};--k:${f.k}">
       ${ringMenu().art(f, `g${k}${i}`, true, pick(optOf(i)))}</div>`).join("");
     cards = [...ring.children];
     ring.insertAdjacentHTML("beforeend", `<div class="orbit">${Array.from({ length: 10 }, (_, i) =>
       `<i style="--a:${i * 36}deg;--y:${(((i * 7) % 11) / 10 - .5).toFixed(2)};--r:${(i * 53) % 180}deg;--cc:${RAIN.anis[0][i % 5]}"></i>`).join("")}</div>`);
-    pos = 0; tween = null; active = -1;
+    pos = 0; tween = null;
     idleUntil = nextAuto = now() + AUTO;
   }
 
@@ -269,7 +283,7 @@ try {
   function paintStock(){
     const f = RING[active], m = ringMenu(), no = isOut(f);
     $("#nowPrice").textContent = no ? NO : money(m.price(pick(optOf(active)), m.P, f));
-    $("#heroAdd").hidden = !CAN_ORDER; $("#heroAdd").disabled = no;
+    $("#heroAdd").textContent = addText(optOf(active)); $("#heroAdd").hidden = !CAN_ORDER; $("#heroAdd").disabled = no;
     cards.forEach((c, i) => c.classList.toggle("out", isOut(RING[i])));
   }
   onStock = paintStock;
@@ -285,7 +299,8 @@ try {
     logo.classList.toggle("still", !still);   // el logo es SVG: si se mueve a la vez, se traba
     if (still) root.style.setProperty("--panel", RING[i].s);   // recalcula toda la página: solo en reposo
     if (i !== active){
-      active = i;
+      if (active >= 0 && opt !== "solo") cards[active].innerHTML = ringMenu().art(RING[active], `g${key}${active}`, true, pick("solo"));   // el que se va vuelve a verse solo
+      active = i; opt = "solo";
       const name = RING[i].name, meta = $(".now-meta");
       $("#flavorName").textContent = name;
       paintStock();
@@ -333,7 +348,7 @@ try {
   /* baño: la versión nueva cubre a la anterior con un borde que ondula (los chocos desde la punta, los vasos desde abajo) */
   function choose(t){
     const i = active, f = RING[i]; if (t === optOf(i)) return;
-    opts[key + f.key] = t; idleUntil = now() + 8000;
+    opt = t; idleUntil = now() + 8000;
     paintDabs($("#ringList"), f, t); paintStock();
     const card = cards[i], html = ringMenu().art(f, `g${key}${i}`, true, pick(t)), box = card.querySelector(".photo"), tmp = document.createElement("div");
     tmp.innerHTML = html; const over = tmp.querySelector(".photo img");
@@ -399,7 +414,10 @@ try {
     live.observe(end);
     document.querySelectorAll(".menu").forEach(m => live.observe(m));
     // las tarjetas entran cuando llegan a la pantalla
-    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.remove("wait"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){
+      e.target.classList.remove("wait"); seen.unobserve(e.target);
+      e.target.querySelectorAll(".back img").forEach(i => i.loading = "eager");   // tapadas por la animación, el navegador no las pediría a tiempo
+    } }), { rootMargin: "0px 0px -8% 0px" });
     document.querySelectorAll(".grid li").forEach(li => { li.classList.add("wait"); seen.observe(li); });
   } else [hero, end].forEach(el => el.classList.add("live"));
 

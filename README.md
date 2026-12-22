@@ -47,12 +47,12 @@ Pruebas: `npm test`
 
 ## Cómo está armada la página
 
-1. **Portada**: carrusel con selector Chocos / Helados (abre en Chocos, con el Chocobanano): en computadora avanza solo (en el teléfono no) y se arrastra o se mueve con flechas. Los círculos (Solo, Chocolate, Manía, Anicillo y, en Piña y Mango, Hawaiana) bañan el producto ahí mismo y cambian el precio; "Agregar a mi pedido" lo agrega sin salir. Tocar el producto abre su detalle.
-2. **Chocos**: cuadrícula con el Chocobanano en grande (`star` en `config.js`). Cada choco se ve solo con su precio; al tocarlo abre con chocolate y las mismas opciones (Escape o ✕ para cerrar).
-3. **Helados**: misma cuadrícula y forma de elegir, con los 11 sabores.
+1. **Portada**: carrusel con selector Chocos / Helados (abre en Chocos, con el Chocobanano): en computadora avanza solo (en el teléfono no) y se arrastra o se mueve con flechas. Los círculos (Solo, Chocolate, Manía, Anicillo y, en Piña y Mango, Hawaiana) bañan el producto ahí mismo y cambian el precio; el botón dice qué se agrega ("Agregar solo", "Agregar con manía"…) y lo agrega sin salir. Tocar el producto abre su detalle.
+2. **Chocos**: cuadrícula con el Chocobanano en grande, solo y bañado (`star` en `config.js` es la frase que lleva). Cada choco se ve solo con su precio; al tocarlo abre con chocolate y las mismas opciones (Escape o ✕ para cerrar).
+3. **Helados**: misma cuadrícula y forma de elegir, con los 11 sabores; el Oreo va de primero y en grande (`star`). Cada vaso lleva al pie a lo que sabe (`ing` en `config.js`, imágenes de referencia hechas con IA).
 4. **Pedido desde la pared**: con `?aqui=1` en el enlace no hay WhatsApp ni entrega; el cliente escribe su nombre y enseña la pantalla con su pedido y el total. El pedido no le llega a nadie: hay que ver su teléfono.
 5. **Barra fija** abajo (Chocos, Helados, Mi pedido): lleva a cada sección desde cualquier parte.
-   **Mi pedido**: junta varios productos con cantidades, es solo a domicilio: pregunta en dónde se lo entregan (un solo cuadro: colonia y una referencia, sirve para cualquier lugar), deja editar o eliminar cada producto y abre WhatsApp con todo escrito. No cobra ni guarda nada en internet. Pendiente: costo de envío, zonas y compra mínima.
+   **Mi pedido**: junta varios productos con cantidades, es solo a domicilio: pregunta en dónde se lo entregan (un solo cuadro: colonia y una referencia, sirve para cualquier lugar), deja editar o eliminar cada producto y abre WhatsApp con todo escrito. Después aparece "Toca enviar en WhatsApp", porque el pedido no llega hasta que el cliente lo envía. El lugar de entrega queda guardado solo en el teléfono del cliente para la próxima vez. No cobra ni guarda nada en internet. Pendiente: costo de envío, zonas y compra mínima.
 6. **Cierre**: cómo pedir (cuando se llene), logo animado, "Helados cremosos y chocobananos artesanales", WhatsApp, "Volver arriba", avisos y crédito.
 
 Estilo heladería: al cambiar de sabor una ola de su color cubre la portada, con el nombre gigante detrás del producto y chispas de anicillo en órbita 3D, bordes que se derriten entre secciones y lluvia de chocolate, manía, anicillo o limón y pepita al elegir una opción.
