@@ -265,7 +265,7 @@ try {
   /* logo vivo: dentro de <use> el CSS no alcanza a las piezas; se copian para poder moverlas */
   document.querySelectorAll('use[href="#logo"]').forEach(u => u.replaceWith(...$("#logo").cloneNode(true).childNodes));
 
-  const logo = $(".top"), ring = $("#ring"), scene = $("#ringScene"), now = () => performance.now(), AUTO = 4500, PAUSA = 10000;   // cambia solo cada AUTO; si el cliente lo usa, espera PAUSA
+  const logo = $(".top"), ring = $("#ring"), scene = $("#ringScene"), now = () => performance.now(), AUTO = 3000, PAUSA = 6000;   // cambia solo cada AUTO; si el cliente lo usa, espera PAUSA
   let cards = [], key = "chocos";
   let opt = "solo";   // opción del producto del centro; los demás siempre se ven solos
   const ringMenu = () => MENUS[key === "chocos" ? 1 : 0], optOf = i => i === active ? opt : "solo";
