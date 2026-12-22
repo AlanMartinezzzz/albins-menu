@@ -51,17 +51,9 @@
       <div class="now">
         <p class="now-meta"><b id="nowPrice"></b></p>
       </div>
-      <button class="arrow arrow-dark" id="ringNext" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="arrow" id="ringNext" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <p class="how" id="ringHow">¿Cómo lo quieres?</p>
-    <div class="dabs" id="ringList" role="group" aria-labelledby="ringHow">
-      <button type="button" class="dab" data-t="solo" aria-pressed="false" aria-describedby="flavorName"><i aria-hidden="true"></i>Solo</button>
-      <button type="button" class="dab" data-t="choco" aria-pressed="false" aria-describedby="flavorName"><i aria-hidden="true"></i>Chocolate</button>
-      <button type="button" class="dab" data-t="mani" aria-pressed="false" aria-describedby="flavorName"><i aria-hidden="true"></i>Manía</button>
-      <button type="button" class="dab" data-t="anis" aria-pressed="false" aria-describedby="flavorName"><i aria-hidden="true"></i>Anicillo</button>
-      <button type="button" class="dab" data-t="hawa" aria-pressed="false" aria-describedby="flavorName" hidden><i aria-hidden="true"></i>Hawaiana</button>
-    </div>
-    <button class="cta hero-add" id="heroAdd" type="button">Agregar solo</button>
+    <button class="cta hero-add" id="heroAdd" type="button" aria-haspopup="dialog">Agregar a mi pedido</button>
   </section>
 
   <section class="menu" id="chocos" aria-labelledby="chocosTitle">
@@ -72,7 +64,7 @@
     <ul class="grid" id="chocoGrid"></ul>
   </section>
 
-  <section class="menu menu-cacao" id="menu" aria-labelledby="menuTitle">
+  <section class="menu" id="menu" aria-labelledby="menuTitle">
     <div class="menu-head">
       <h2 id="menuTitle">Elige tu helado</h2>
       <p class="menu-sub">Solo o con chocolate, manía o anicillo.</p>
@@ -114,19 +106,9 @@
   <div class="dlg-info">
     <h2 id="dName"></h2>
     <p id="dCopy"></p>
-    <div class="dlg-price" id="dPriceBox">
-      <p class="how" id="dHow">¿Cómo lo quieres?</p>
-      <div class="dabs" role="group" aria-labelledby="dHow">
-      <button type="button" class="dab chip" data-t="solo" aria-pressed="false"><i aria-hidden="true"></i>Solo</button>
-      <button type="button" class="dab chip" data-t="choco" aria-pressed="false"><i aria-hidden="true"></i>Chocolate</button>
-      <button type="button" class="dab chip" data-t="mani" aria-pressed="false"><i aria-hidden="true"></i>Manía</button>
-      <button type="button" class="dab chip" data-t="anis" aria-pressed="false"><i aria-hidden="true"></i>Anicillo</button>
-      <button type="button" class="dab chip" data-t="hawa" aria-pressed="false" hidden><i aria-hidden="true"></i>Hawaiana</button>
-      </div>
-      <p class="total"><span class="sr" id="dCombo"></span><span class="hint" id="dHint"></span> <b id="dPrice" aria-live="polite"></b></p>
-      <p class="no-hay" id="dOut" hidden>Hoy no hay. ¡Prueba otro!</p>
-      <button class="cta add" id="dAdd" type="button" hidden>Agregar solo</button>
-    </div>
+    <p class="how" id="dHow">¿Cómo lo quieres?</p>
+    <div class="ops" id="dOps" role="group" aria-labelledby="dHow"></div>
+    <p class="no-hay" id="dOut" hidden>Hoy no hay. ¡Prueba otro!</p>
   </div>
 </dialog>
 

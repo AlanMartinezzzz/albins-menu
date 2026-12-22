@@ -1,9 +1,9 @@
 import { CONFIG, FLAVORS, CHOCOS } from "./config.js";
 import { cupSVG, esc } from "./cup.js";
 import { chocoSVG } from "./choco.js";
-import { photoHTML, chocoPhotoHTML, DIPS } from "./photo.js";
+import { photoHTML, chocoPhotoHTML } from "./photo.js";
 import { fitCard, offset, activeIndex, snapPos, cover } from "./ring.js";
-import { pick, priceOf, chocoPrice, money, comboText, addText, waLink } from "./pricing.js";
+import { pick, priceOf, chocoPrice, money, comboText, waLink } from "./pricing.js";
 import { total, clean, swap, orderText } from "./cart.js";
 import { norm, soldOut, sheetCsv } from "./stock.js";
 
@@ -38,12 +38,10 @@ document.addEventListener("click", e => {
 /* =========================================================
    1) MENÚ Y DIÁLOGO — lo esencial, va primero
    ========================================================= */
-/* cada sección del menú: en la carta todo se ve solo; al tocarlo abre con chocolate y ahí se elige la opción */
+/* cada sección del menú: en la carta todo se ve solo; al tocarlo pregunta cómo lo quieres */
 const MENUS = [
-  { grid: $("#grid"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: heladoArt, st: {},
-    hint: () => "" },
-  { grid: $("#chocoGrid"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoArt, st: { solo: true },
-    hint: f => f.extra === 0 ? "Todos al mismo precio" : `Manía o anicillo: +${money(f.extra ?? CONFIG.chocoPrices.extra)}` }
+  { grid: $("#grid"), items: FLAVORS, P: CONFIG.prices, price: priceOf, art: heladoArt, st: {} },
+  { grid: $("#chocoGrid"), items: CHOCOS, P: CONFIG.chocoPrices, price: chocoPrice, art: chocoArt, st: { solo: true } }
 ];
 
 /* lazy: las fotos de las tarjetas se descargan al acercarse; las de la portada van primero */
@@ -90,60 +88,34 @@ async function loadStock(){
   updateOrder(); renderCart(); onStock();
 }
 
-/* círculos de "cómo lo quieres": cada uno enseña la textura de esa versión */
-const dabSrc = (f, t) => t === "solo" ? f.photos?.solo ?? f.photo : t === "hawa" ? f.photoHawa : DIPS[t].src;
-function paintDabs(box, f, on){
-  box.querySelectorAll(".dab").forEach(b => {
-    const { t } = b.dataset, src = t === "hawa" && !f.hawaiana ? "" : dabSrc(f, t);
-    b.hidden = t === "hawa" && !f.hawaiana;
-    b.setAttribute("aria-pressed", t === on);
-    const i = b.firstElementChild; i.className = f.photos ? `${t} choco` : t; i.style.backgroundImage = src ? `url("${src}")` : "";
-  });
-}
-
+/* "¿Cómo lo quieres?": sale al agregar, en la portada y en la carta. Cada opción trae foto y precio; tocarla ya la agrega */
+const OPTS = [["solo", "Solo"], ["choco", "Con chocolate"], ["mani", "Con chocolate y manía"], ["anis", "Con chocolate y anicillo"], ["hawa", "Hawaiana"]];
 const dlg = $("#dlg");
-let editing = null, opener = null, menu = MENUS[0], cur = 0, state = pick("choco");
-
-/* lo que llueve al elegir: colores y proporción (alto/ancho) de cada pedacito */
-const RAIN = {
-  choco: [["#5A3423", "#7A4A30"], 1.3], mani: [["#E0A95C", "#C98A3E"], .8],
-  anis: [["#FF6B8B", "#FFD447", "#5EC7F2", "#7BD389", "#B57BFF", "#FFFFFF"], 1], hawa: [["#A6CF4A", "#7D8B45"], .6]
-};
-const rain = key => `<span class="rain" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => {
-  const [cc, h] = RAIN[key];
-  return `<i style="--x:${(i * 37 + 5) % 98}%;--z:${7 + (i * 5) % 8}px;--h:${h};--cc:${cc[i % cc.length]};--dl:${(i * 47) % 600}ms;--t:${(i % 2 ? 1 : -1) * 300}deg"></i>`;
-}).join("")}</span>`;
+let editing = null, opener = null, onPick = null, menu = MENUS[0], cur = 0;
 
 /* sin producto no se puede pedir */
 function updateOrder(){
   const no = isOut(menu.items[cur]);
-  $("#dOut").hidden = !no; $("#dAdd").hidden = no || !CAN_ORDER;
+  $("#dOut").hidden = !no; $("#dHow").hidden = $("#dOps").hidden = no;
   $("#dArt").classList.toggle("out", no);
 }
-function updatePrice(){
-  const f = menu.items[cur];
-  $("#dArt").innerHTML = menu.art(f, "d", false, state) + (state.solo ? "" : rain(state.key));
-  $("#dArt").classList.toggle("dip", state.choco);
-  $("#dPrice").textContent = money(menu.price(state, menu.P, f));
-  $("#dCombo").textContent = comboText(f.name, state);
-  $("#dAdd").textContent = editing ? "Guardar cambio" : addText(state.key);
-  updateOrder();
-  paintDabs(dlg, f, state.key);
-}
-function openItem(m, i, from, key = "choco", edit = null){
-  const f = m.items[i];
-  menu = m; cur = i; opener = from; state = pick(key); editing = edit;
-  $("#dHint").textContent = m.hint(f);
-  dlg.style.setProperty("--s", f.s);
+function openItem(m, i, from, { edit = null, picked = null } = {}){
+  const f = m.items[i], opts = OPTS.filter(([t]) => t !== "hawa" || f.hawaiana), now = edit?.split(":")[2];
+  menu = m; cur = i; opener = from; editing = edit; onPick = picked;
+  dlg.style.setProperty("--s", f.s); dlg.style.setProperty("--n", opts.length);
+  $("#dArt").innerHTML = m.art(f, "d", false, pick("solo"));
   $("#dName").textContent = f.name;
   $("#dCopy").textContent = f.copy || ""; $("#dCopy").hidden = !f.copy;
-  updatePrice();
+  $("#dOps").innerHTML = opts.map(([t, text]) => `<button class="op" type="button" data-t="${t}"${t === now ? ' aria-current="true"' : ""}${CAN_ORDER ? "" : " disabled"}>
+      <span class="op-art" aria-hidden="true">${m.art(f, `o${t}`, false, pick(t))}</span>
+      <span>${text}<small>${money(m.price(pick(t), m.P, f))}</small></span></button>`).join("");
+  updateOrder();
   show(dlg);
 }
 const show = d => d.showModal ? d.showModal() : d.setAttribute("open", ""), hide = d => d.close ? d.close() : d.removeAttribute("open");
 dlg.addEventListener("click", e => {
   if (e.target === dlg || e.target.closest("[data-close]")) hide(dlg);
-  const c = e.target.closest(".chip"); if (c){ state = pick(c.dataset.t); updatePrice(); }
+  const o = e.target.closest(".op"); if (o) addPicked(o.dataset.t);
 });
 dlg.addEventListener("close", () => opener && opener.focus());
 
@@ -178,16 +150,17 @@ function saveCart(){
   renderCart();
 }
 let toastT;
-$("#dAdd").addEventListener("click", () => {
-  const f = menu.items[cur], id = `${MENUS.indexOf(menu)}:${f.key}:${state.key}`;
+function addPicked(t){
+  const f = menu.items[cur], id = `${MENUS.indexOf(menu)}:${f.key}:${t}`;
   if (editing){
     cart = swap(cart, editing, id); saveCart();
     opener = $(`#lines [data-id="${id}"] .edit`);   // la lista se volvió a dibujar: el foco vuelve al producto editado
     return hide(dlg);
   }
   hide(dlg);
-  added(id, comboText(f.name, state));
-});
+  added(id, comboText(f.name, pick(t)));
+  onPick?.(t);
+}
 function say(text){
   const t = $("#toast"); t.textContent = text; t.classList.add("on");
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600);
@@ -202,8 +175,8 @@ cartDlg.addEventListener("click", e => {
   if (e.target === cartDlg || e.target.closest("[data-close]")) return hide(cartDlg);
   const ed = e.target.closest(".edit");
   if (ed){
-    const { id } = ed.closest("li").dataset, [mi, key, opt] = id.split(":"), m = MENUS[mi];
-    return openItem(m, m.items.findIndex(x => x.key === key), ed, opt, id);
+    const { id } = ed.closest("li").dataset, [mi, key] = id.split(":"), m = MENUS[mi];
+    return openItem(m, m.items.findIndex(x => x.key === key), ed, { edit: id });
   }
   const del = e.target.closest(".del");
   if (del){ delete cart[del.closest("li").dataset.id]; saveCart(); return $("#cartTitle").focus(); }
@@ -263,8 +236,6 @@ try {
     ring.innerHTML = RING.map((f, i) => `<div class="ring-card" data-i="${i}" style="--s:${f.s};--k:${f.k}">
       ${ringMenu().art(f, `g${k}${i}`, true, pick(optOf(i)))}</div>`).join("");
     cards = [...ring.children];
-    ring.insertAdjacentHTML("beforeend", `<div class="orbit">${Array.from({ length: 10 }, (_, i) =>
-      `<i style="--a:${i * 36}deg;--y:${(((i * 7) % 11) / 10 - .5).toFixed(2)};--r:${(i * 53) % 180}deg;--cc:${RAIN.anis[0][i % 5]}"></i>`).join("")}</div>`);
     pos = 0; tween = null;
     idleUntil = nextAuto = now() + AUTO;
   }
@@ -283,7 +254,7 @@ try {
   function paintStock(){
     const f = RING[active], m = ringMenu(), no = isOut(f);
     $("#nowPrice").textContent = no ? NO : money(m.price(pick(optOf(active)), m.P, f));
-    $("#heroAdd").textContent = addText(optOf(active)); $("#heroAdd").hidden = !CAN_ORDER; $("#heroAdd").disabled = no;
+    $("#heroAdd").hidden = !CAN_ORDER; $("#heroAdd").disabled = no;
     cards.forEach((c, i) => c.classList.toggle("out", isOut(RING[i])));
   }
   onStock = paintStock;
@@ -291,13 +262,12 @@ try {
   function drawRing(){
     cards.forEach((c, i) => {
       const v = cover(offset(i, pos, N), cw);
-      c.style.transform = `translate3d(${v.x.toFixed(1)}px,0,${v.z.toFixed(1)}px) rotateY(${v.ry.toFixed(1)}deg) scale(${v.scale.toFixed(3)})`;
+      c.style.transform = `translate(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px) scale(${v.scale.toFixed(3)})`;
       c.style.opacity = v.opacity; c.style.zIndex = v.zIndex;
     });
     // al girar, el destino se activa desde el principio: su vuelta y el giro van juntos
     const i = activeIndex(tween ? tween.to : pos, N), still = !tween && !drag;
     logo.classList.toggle("still", !still);   // el logo es SVG: si se mueve a la vez, se traba
-    if (still) root.style.setProperty("--panel", RING[i].s);   // recalcula toda la página: solo en reposo
     if (i !== active){
       if (active >= 0 && opt !== "solo") cards[active].innerHTML = ringMenu().art(RING[active], `g${key}${active}`, true, pick("solo"));   // el que se va vuelve a verse solo
       active = i; opt = "solo";
@@ -309,7 +279,6 @@ try {
       $("#stage").style.setProperty("--len", name.length);
       wave(RING[i].s);
       cards.forEach((c, j) => c.classList.toggle("on", j === i));
-      paintDabs($("#ringList"), RING[i], optOf(i));
     }
   }
   const moving = () => heroOn && (tween || drag || auto());
@@ -343,13 +312,12 @@ try {
   $("#ringPick").addEventListener("change", e => { buildRing(e.target.value); drawRing(); kick(); });
   $("#ringPrev").onclick = () => step(-1);
   $("#ringNext").onclick = () => step(1);
-  $("#ringList").addEventListener("click", e => { const b = e.target.closest(".dab"); if (b){ touched = true; choose(b.dataset.t); } });
 
   /* baño: la versión nueva cubre a la anterior con un borde que ondula (los chocos desde la punta, los vasos desde abajo) */
   function choose(t){
     const i = active, f = RING[i]; if (t === optOf(i)) return;
     opt = t; idleUntil = now() + 8000;
-    paintDabs($("#ringList"), f, t); paintStock();
+    paintStock();
     const card = cards[i], html = ringMenu().art(f, `g${key}${i}`, true, pick(t)), box = card.querySelector(".photo"), tmp = document.createElement("div");
     tmp.innerHTML = html; const over = tmp.querySelector(".photo img");
     if (!box || !over || reduce.matches){ card.innerHTML = html; return; }
@@ -368,16 +336,17 @@ try {
     over.decode().then(pour, pour);
   }
   let touched = false;
-  $("#heroAdd").addEventListener("click", () => {
-    const m = ringMenu(), f = RING[active], t = optOf(active), img = cards[active].querySelector("img:last-of-type");
-    touched = true; idleUntil = now() + 8000;
-    added(`${MENUS.indexOf(m)}:${f.key}:${t}`, comboText(f.name, pick(t)));
+  const ask = () => { touched = true; openItem(ringMenu(), active, $("#heroAdd"), { picked: fly }); };
+  $("#heroAdd").addEventListener("click", ask);
+  // lo que se eligió vuela hasta "Mi pedido"; el del carrusel se queda como estaba
+  function fly(t){
+    const tmp = document.createElement("div"); tmp.innerHTML = ringMenu().art(RING[active], "f", false, pick(t));
+    const img = tmp.querySelector(".photo img"); idleUntil = now() + 8000;
     if (reduce.matches || !img || !img.animate) return;
-    // una copia del producto vuela hasta "Mi pedido"
-    const a = cards[active].getBoundingClientRect(), b = $("#cartOpen").getBoundingClientRect(), c = document.body.appendChild(img.cloneNode());
+    const a = cards[active].getBoundingClientRect(), b = $("#cartOpen").getBoundingClientRect(), c = document.body.appendChild(img);
     c.className = "flying"; c.alt = ""; c.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
     c.animate([{ transform: "none" }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.1) rotate(40deg)`, opacity: .6 }], { duration: 600, easing: "cubic-bezier(.5,0,.7,.4)" }).onfinish = () => c.remove();
-  });
+  }
 
   scene.addEventListener("pointerdown", e => {
     drag = { x: e.clientX, p: pos, moved: false }; tween = null; touched = true;
@@ -387,7 +356,7 @@ try {
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 6) drag.moved = true;
-    pos = drag.p - dx / (cw * .8);
+    pos = drag.p - dx / (cw * .9);
     drawRing();
   });
   scene.addEventListener("pointerup", e => {
@@ -398,7 +367,7 @@ try {
     const c = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains("ring-card"));
     if (!c) return goTo(Math.round(pos));
     const i = +c.dataset.i;
-    if (i === active){ openItem(ringMenu(), i, $("#heroAdd"), optOf(i)); goTo(Math.round(pos)); }
+    if (i === active){ ask(); goTo(Math.round(pos)); }
     else jump(i);
   });
   scene.addEventListener("pointercancel", () => { if (drag){ drag = null; goTo(Math.round(pos)); } });

@@ -21,9 +21,6 @@ export function comboText(flavorName, state){
   return [flavorName, ...extras].join(" · ");
 }
 
-/* el botón dice qué se agrega: así nadie pide "solo" sin darse cuenta */
-export const addText = key => "Agregar " + { solo: "solo", choco: "con chocolate", mani: "con manía", anis: "con anicillo", hawa: "hawaiana" }[key];
-
 /* enlace de WhatsApp con el mensaje ya escrito; 8 dígitos = número de Guatemala (+502) */
 export function waLink(number, text){
   const n = number.replace(/\D/g, "");

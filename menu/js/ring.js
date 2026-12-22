@@ -1,9 +1,8 @@
-/* Matemática del coverflow de la portada (pura, sin DOM).
+/* Matemática del carrusel de la portada (pura, sin DOM).
    pos es la posición continua: 0 = primer producto al centro, 2.5 = entre el 3.º y el 4.º. */
 
-/* ancho de tarjeta: lo más grande que quepa en el escenario (alto h) sin pasar del 42 % del ancho.
-   La tarjeta mide 1.38 de alto y la del centro crece 8 %: 1.38 × 1.08 ≈ 1.5 */
-export const fitCard = (W, h) => Math.floor(Math.max(100, Math.min(270, W * .42, h / 1.5)));
+/* medida base c: la foto del centro mide 1.5c × 2c. Lo más grande que quepa en el escenario (alto h) dejando ver a las vecinas */
+export const fitCard = (W, h) => Math.floor(Math.max(90, Math.min(260, W * .46, (h - 12) / 2)));
 
 /* distancia (con signo) de la tarjeta i al centro, dando la vuelta por el lado más corto */
 export function offset(i, pos, n){
@@ -17,15 +16,14 @@ export const activeIndex = (pos, n) => ((Math.round(pos) % n) + n) % n;
 /* siguiente (dir 1) o anterior (dir -1), alineado a una tarjeta */
 export const snapPos = (pos, dir) => Math.round(pos) + dir;
 
-/* dónde va cada tarjeta: la del centro de frente; las demás giradas como portadas y hacia el fondo */
+/* dónde va cada producto en la barra: el del centro adelante y grande; los demás más chicos y un poco atrás, parejos */
 export function cover(d, c){
   const a = Math.abs(d), s = Math.sign(d), near = Math.min(a, 1);
   return {
-    x: s * (near * c * .78 + Math.max(0, a - 1) * c * .42),
-    z: -near * c * .55 - Math.max(0, a - 1) * c * .3,
-    ry: -s * near * 36 || 0,   // sin -0 al centro
-    scale: 1 + (1 - near) * .08,
-    opacity: Math.min(1, Math.max(0, 3.2 - a)),
+    x: s * (near * c * .9 + Math.max(0, a - 1) * c * .72),
+    y: -near * c * .07 || 0,   // sin -0 al centro
+    scale: 1 - near * .42,
+    opacity: Math.min(1, Math.max(0, 3.5 - a)),
     zIndex: 100 - Math.round(a * 10)
   };
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pick, priceOf, money, comboText, addText, waLink } from "../menu/js/pricing.js";
+import { pick, priceOf, money, comboText, waLink } from "../menu/js/pricing.js";
 
 const P = { base: 4, choco: 4.5, topping: 5, hawaiana: 5 };
 test("solo cuesta Q4.00", () => assert.equal(money(priceOf({}, P)), "Q4.00"));
@@ -28,8 +28,4 @@ test("hawaiana cuesta Q5.00 y no se mezcla con chocolate ni toppings", () => {
 test("WhatsApp: agrega 502 a números de 8 dígitos y escapa el mensaje", () => {
   assert.equal(waLink("5555-1234", "Piña & más"), "https://wa.me/50255551234?text=Pi%C3%B1a%20%26%20m%C3%A1s");
   assert.equal(waLink("+502 5555 1234", "a"), "https://wa.me/50255551234?text=a");
-});
-test("el botón dice lo que se agrega en cada opción", () => {
-  assert.deepEqual(["solo", "choco", "mani", "anis", "hawa"].map(addText),
-    ["Agregar solo", "Agregar con chocolate", "Agregar con manía", "Agregar con anicillo", "Agregar hawaiana"]);
 });
